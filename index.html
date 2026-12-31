@@ -4,182 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BioSource VN v8.8 — B2B Raw Materials & Ingredients Hub</title>
-  <meta name="description" content="BioSource VN demo marketplace for discovering Vietnamese B2B raw materials, ingredient specifications, and supplier information." />
-  <meta name="theme-color" content="#12382f" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      color-scheme: light;
-      --forest: #12382f;
-      --forest-dark: #0c2b24;
-      --lime: #c7f36b;
-      --canvas: #f4f7f4;
-      --ink: #172b26;
-      --muted: #64756f;
-      --line: #e1e9e3;
-    }
-
-    html { scroll-behavior: smooth; }
-    body { font-family: 'Inter', sans-serif; background: var(--canvas); color: var(--ink); }
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    :focus-visible { outline: 3px solid #65a30d; outline-offset: 2px; }
-
-    header.sticky {
-      background: var(--forest) !important;
-      box-shadow: 0 8px 24px rgb(12 43 36 / 16%);
-    }
-    header .site-header-inner {
-      display: grid;
-      grid-template-columns: auto minmax(280px, 1fr) auto;
-      align-items: center;
-      gap: 1rem;
-    }
-    header .site-search { min-width: 0; border-radius: 0.8rem; }
-    header .site-search input { min-width: 0; font-size: 0.8rem; }
-    header .site-search button {
-      background: var(--lime);
-      color: var(--forest-dark);
-    }
-    header .site-search button:hover { background: #d7f99a; }
-    header .site-brand-mark { background: linear-gradient(135deg, #d9f99d, #86efac); }
-    header #navAuthBtn { background: #e7f7d0; color: var(--forest-dark); }
-    header #navAuthBtn:hover { background: #d4efad; }
-
-    .hero-shell {
-      background:
-        radial-gradient(ellipse at 82% 10%, rgb(199 243 107 / 18%), transparent 32rem),
-        linear-gradient(130deg, var(--forest-dark), var(--forest));
-      color: white;
-    }
-    .hero-content { max-width: 1520px; margin: 0 auto; padding: 3.25rem 1rem 3.5rem; }
-    .hero-eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      color: #d9f99d;
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-    }
-    .hero-eyebrow::before {
-      width: 0.5rem;
-      height: 0.5rem;
-      border-radius: 999px;
-      background: var(--lime);
-      content: "";
-      box-shadow: 0 0 0 4px rgb(199 243 107 / 16%);
-    }
-    .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.6fr);
-      align-items: end;
-      gap: 2.5rem;
-      margin-top: 1.1rem;
-    }
-    .hero-title {
-      max-width: 800px;
-      margin: 0;
-      font-size: clamp(2.25rem, 5vw, 4.5rem);
-      font-weight: 800;
-      letter-spacing: -0.065em;
-      line-height: 1.03;
-    }
-    .hero-title span { color: var(--lime); }
-    .hero-copy {
-      max-width: 650px;
-      margin: 1rem 0 0;
-      color: #d1dfd8;
-      font-size: clamp(0.9rem, 1.35vw, 1.05rem);
-      line-height: 1.75;
-    }
-    .hero-callout {
-      padding: 1.35rem;
-      border: 1px solid rgb(255 255 255 / 16%);
-      border-radius: 1.15rem;
-      background: rgb(255 255 255 / 7%);
-      box-shadow: inset 0 1px rgb(255 255 255 / 8%);
-      backdrop-filter: blur(12px);
-    }
-    .hero-callout-label {
-      color: #c7f36b;
-      font-size: 0.65rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-    .hero-callout-title { margin: 0.45rem 0; font-size: 1.1rem; font-weight: 750; }
-    .hero-callout-copy { margin: 0; color: #d1dfd8; font-size: 0.8rem; line-height: 1.6; }
-    .hero-callout-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.55rem;
-      margin-top: 1rem;
-      color: var(--lime);
-      font-size: 0.8rem;
-      font-weight: 800;
-      text-decoration: none;
-    }
-    .hero-callout-link:hover { color: white; }
-    .page-layout { padding-top: 1.5rem; padding-bottom: 3rem; }
-    .filter-card {
-      border-color: var(--line) !important;
-      border-radius: 1rem !important;
-      box-shadow: 0 8px 24px rgb(25 48 39 / 5%);
-    }
-    .product-card {
-      min-width: 0;
-      border-color: var(--line) !important;
-      border-radius: 1rem !important;
-      box-shadow: 0 5px 18px rgb(25 48 39 / 4%);
-      transition: transform 160ms ease, box-shadow 160ms ease;
-    }
-    .product-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 14px 30px rgb(25 48 39 / 10%);
-    }
-    #productGrid { align-items: stretch; }
-    #itemCount { background: #e7f2e7; color: var(--forest); }
-    input, select, textarea { accent-color: #3f7c54; }
-
-    @media (max-width: 900px) {
-      header .site-header-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; }
-      header .site-search { grid-column: 1 / -1; grid-row: 2; }
-      .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(230px, 0.7fr); gap: 1.5rem; }
-    }
-    @media (max-width: 640px) {
-      header .site-header-inner { padding-top: 0.65rem; padding-bottom: 0.75rem; }
-      header .site-header-inner > .site-brand { gap: 0.5rem; }
-      header .site-header-inner > .site-brand .site-brand-mark { width: 2.25rem; height: 2.25rem; }
-      header .site-header-inner > .header-actions { gap: 0.35rem; }
-      header .header-actions button { padding: 0.55rem 0.65rem; font-size: 0.65rem; }
-      header .site-search input { padding: 0.7rem 0.75rem; font-size: 0.72rem; }
-      header .site-search button { padding: 0.7rem 0.8rem; }
-      .hero-content { padding: 2.4rem 1rem 2.6rem; }
-      .hero-grid { grid-template-columns: 1fr; gap: 1.25rem; }
-      .hero-title { font-size: clamp(2.25rem, 11vw, 3.4rem); }
-      .hero-copy { margin-top: 0.8rem; }
-      .hero-callout { padding: 1rem; }
-      .page-layout { padding-top: 1rem; }
-      .filter-card { position: static !important; }
-      #productGrid { gap: 0.85rem; }
-      .product-card { padding: 1rem; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { transition-duration: 0.01ms !important; }
-    }
   </style>
 </head>
 <body class="text-slate-800">
 
   <!-- TOP NAVIGATION -->
   <header class="sticky top-0 z-40 bg-[#131921] text-white shadow-md">
-    <div class="site-header-inner max-w-[1520px] mx-auto px-4 py-2.5">
-      <div class="site-brand flex items-center gap-2 shrink-0 cursor-pointer" onclick="resetFilters()">
-        <div class="site-brand-mark w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400 to-teal-500 flex items-center justify-center font-extrabold text-slate-900 text-sm">BS</div>
+    <div class="max-w-[1520px] mx-auto px-4 py-2.5 flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2 shrink-0 cursor-pointer" onclick="resetFilters()">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400 to-teal-500 flex items-center justify-center font-extrabold text-slate-900 text-sm">BS</div>
         <div class="leading-tight">
           <div class="font-extrabold text-sm tracking-tight">BioSource <span class="text-cyan-400">VN</span></div>
           <div class="text-[10px] text-slate-400 uppercase tracking-wider">B2B Ingredients Hub</div>
@@ -187,8 +26,8 @@
       </div>
 
       <!-- AI SEMANTIC SEARCH BAR -->
-      <div class="site-search flex-1 min-w-[260px] flex rounded-lg overflow-hidden bg-white shadow-inner">
-        <input id="searchInput" type="text" aria-label="Search ingredients by name, CAS number, or Vietnamese name" placeholder="Search INCI, CAS No., tên khoa học hoặc tên tiếng Việt (e.g., Cao men bia, trắng da, 98-92-0)..."
+      <div class="flex-1 min-w-[260px] flex rounded-lg overflow-hidden bg-white shadow-inner">
+        <input id="searchInput" type="text" placeholder="Search INCI, CAS No., tên khoa học hoặc tên tiếng Việt (e.g., Cao men bia, trắng da, 98-92-0)..."
           class="flex-1 px-3.5 py-2 text-xs text-slate-900 focus:outline-none"
           onkeydown="if(event.key==='Enter') runAiSearch()" />
         <button type="button" onclick="runAiSearch()" class="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs flex items-center gap-1.5 transition shrink-0">
@@ -197,7 +36,7 @@
       </div>
 
       <!-- ROLE-BASED ACTION BUTTONS -->
-      <div class="header-actions flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         <button type="button" id="navSupplierBtn" onclick="openSupplierModal()" class="hidden px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">Supplier Portal</button>
         <button type="button" id="navBuyerBtn" onclick="openBuyerModal()" class="hidden px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition">Buyer Portal</button>
         <button type="button" id="navAuthBtn" onclick="openAuthModal()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">Đăng nhập / Tạo tài khoản</button>
@@ -205,30 +44,12 @@
     </div>
   </header>
 
-  <section class="hero-shell" aria-labelledby="heroTitle">
-    <div class="hero-content">
-      <div class="hero-eyebrow">BioSource VN · Nền tảng demo B2B</div>
-      <div class="hero-grid">
-        <div>
-          <h1 class="hero-title" id="heroTitle">Tìm đúng nguyên liệu.<br /><span>Kết nối đúng nguồn cung.</span></h1>
-          <p class="hero-copy">Khám phá nguyên liệu cho dược phẩm, thực phẩm và mỹ phẩm — cùng thông tin nhà cung cấp, tiêu chuẩn chất lượng và lựa chọn nguồn hàng.</p>
-        </div>
-        <div class="hero-callout">
-          <div class="hero-callout-label">Khám phá danh mục</div>
-          <h2 class="hero-callout-title">Tìm kiếm theo cách của bạn</h2>
-          <p class="hero-callout-copy">Tra cứu bằng tên nguyên liệu, CAS, cấp độ chất lượng hoặc nhu cầu nguồn hàng.</p>
-          <a class="hero-callout-link" href="#productGrid">Xem danh mục <span aria-hidden="true">↓</span></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- MAIN LAYOUT -->
-  <div class="page-layout max-w-[1520px] mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4">
+  <div class="max-w-[1520px] mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4">
 
     <!-- SIDEBAR FILTERS -->
     <aside class="w-full lg:w-64 shrink-0">
-      <div class="filter-card bg-white rounded-xl border border-slate-200 p-4 space-y-5 sticky top-20">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-5 sticky top-20">
         <div class="flex items-center justify-between">
           <h2 class="font-bold text-sm text-slate-900">Filters</h2>
           <button type="button" onclick="resetFilters()" class="text-xs font-semibold text-sky-600 hover:underline">Reset</button>
@@ -298,7 +119,7 @@
       <div class="bg-white rounded-xl border border-slate-200 px-4 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="font-bold text-sm text-slate-900">Nguyên liệu</span>
-          <span id="itemCount" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold" aria-live="polite" aria-atomic="true">0 items</span>
+          <span id="itemCount" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">0 items</span>
           <span id="hiddenReasonBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold"></span>
         </div>
         <div class="flex items-center gap-2 text-xs">
@@ -1079,7 +900,7 @@
             }
             return u;
           });
-          currentUser = parsed.currentUserEmail ? (USERS_DB.find(u => u.email === parsed.currentUserEmail) || null) : null;
+          currentUser = null;
           return;
         }
       } catch (e) {}
@@ -1267,7 +1088,7 @@
           : `<button type="button" data-action="open-supplier" data-id="${escapeHtml(p.id)}" class="font-semibold text-sky-700 hover:underline truncate max-w-[190px] text-right">${escapeHtml(p.supplier)}</button>`;
 
         return `
-          <div class="product-card bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between hover:shadow-md transition">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between hover:shadow-md transition">
             <div>
               <div class="flex items-start gap-3">
                 <div class="w-12 h-12 rounded-xl ${p.badgeColor} text-white flex flex-col items-center justify-center shrink-0 leading-none">
