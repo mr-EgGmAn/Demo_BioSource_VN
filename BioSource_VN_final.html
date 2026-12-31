@@ -1,0 +1,2166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioSource VN v8.8 — B2B Raw Materials & Ingredients Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f1f5f9; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <!-- TOP NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-[#131921] text-white shadow-md">
+    <div class="max-w-[1520px] mx-auto px-4 py-2.5 flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2 shrink-0 cursor-pointer" onclick="resetFilters()">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-400 to-teal-500 flex items-center justify-center font-extrabold text-slate-900 text-sm">BS</div>
+        <div class="leading-tight">
+          <div class="font-extrabold text-sm tracking-tight">BioSource <span class="text-cyan-400">VN</span></div>
+          <div class="text-[10px] text-slate-400 uppercase tracking-wider">B2B Ingredients Hub</div>
+        </div>
+      </div>
+
+      <!-- AI SEMANTIC SEARCH BAR -->
+      <div class="flex-1 min-w-[260px] flex rounded-lg overflow-hidden bg-white shadow-inner">
+        <input id="searchInput" type="text" placeholder="Search INCI, CAS No., tên khoa học hoặc tên tiếng Việt (e.g., Cao men bia, trắng da, 98-92-0)..."
+          class="flex-1 px-3.5 py-2 text-xs text-slate-900 focus:outline-none"
+          onkeydown="if(event.key==='Enter') runAiSearch()" />
+        <button type="button" onclick="runAiSearch()" class="px-4 py-2 bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs flex items-center gap-1.5 transition shrink-0">
+          <span>🔍</span><span>AI Search</span>
+        </button>
+      </div>
+
+      <!-- ROLE-BASED ACTION BUTTONS -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="navSupplierBtn" onclick="openSupplierModal()" class="hidden px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition">Supplier Portal</button>
+        <button type="button" id="navBuyerBtn" onclick="openBuyerModal()" class="hidden px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition">Buyer Portal</button>
+        <button type="button" id="navAuthBtn" onclick="openAuthModal()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">Đăng nhập / Tạo tài khoản</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="max-w-[1520px] mx-auto px-4 py-4 flex flex-col lg:flex-row gap-4">
+
+    <!-- SIDEBAR FILTERS -->
+    <aside class="w-full lg:w-64 shrink-0">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 space-y-5 sticky top-20">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-sm text-slate-900">Filters</h2>
+          <button type="button" onclick="resetFilters()" class="text-xs font-semibold text-sky-600 hover:underline">Reset</button>
+        </div>
+
+        <!-- QUALITY GRADE -->
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Quality Grade / Cấp độ</h3>
+          <div class="space-y-1.5 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="filter-grade rounded" value="Pharma Grade" onchange="applyFilters()" />
+              <span class="w-2 h-2 rounded-full bg-blue-600"></span><span>Pharma Grade (Dược dụng)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="filter-grade rounded" value="Food Grade" onchange="applyFilters()" />
+              <span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Food Grade (Thực phẩm / TPCN)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="filter-grade rounded" value="Cosmetic Grade" onchange="applyFilters()" />
+              <span class="w-2 h-2 rounded-full bg-purple-600"></span><span>Cosmetic Grade (Mỹ phẩm)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- STANDARDS -->
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Standards / Tiêu chuẩn</h3>
+          <div class="grid grid-cols-2 gap-1.5 text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="filter-std rounded" value="GMP" onchange="applyFilters()" /> GMP</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="filter-std rounded" value="USP" onchange="applyFilters()" /> USP</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="filter-std rounded" value="BP" onchange="applyFilters()" /> BP</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="filter-std rounded" value="ISO" onchange="applyFilters()" /> ISO</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="filter-std rounded" value="GB/T" onchange="applyFilters()" /> GB/T</label>
+            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="filter-std rounded" value="GSP/GDP" onchange="applyFilters()" /> GSP/GDP</label>
+          </div>
+        </div>
+
+        <!-- PAYMENT TERMS -->
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Payment Terms / Công nợ</h3>
+          <div class="space-y-1.5 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-pay rounded" value="Net 30" onchange="applyFilters()" /> Net 30 days</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-pay rounded" value="Net 45" onchange="applyFilters()" /> Net 45 days</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-pay rounded" value="Net 60" onchange="applyFilters()" /> Net 60 days</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" class="filter-pay rounded" value="COD" onchange="applyFilters()" /> COD</label>
+          </div>
+        </div>
+
+        <!-- STOCK & ORIGIN -->
+        <div>
+          <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">Xuất xứ / Kho & Pooling</h3>
+          <select id="filterStockOrigin" onchange="applyFilters()" class="w-full mb-2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
+            <option value="ALL">Tất cả (Sẵn kho VN & Đặt nhập)</option>
+            <option value="LOCAL">Chỉ Sẵn kho VN</option>
+            <option value="IMPORT">Chỉ Đặt nhập (Order)</option>
+          </select>
+          <div class="space-y-1.5 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer"><input id="filterPoolOpen" type="checkbox" class="rounded" onchange="applyFilters()" /> Group-Buy Pool Open</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input id="filterSample" type="checkbox" class="rounded" onchange="applyFilters()" /> Sample Available (Có mẫu thử)</label>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 min-w-0">
+      <div class="bg-white rounded-xl border border-slate-200 px-4 py-2.5 mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-sm text-slate-900">Nguyên liệu</span>
+          <span id="itemCount" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">0 items</span>
+          <span id="hiddenReasonBadge" class="hidden px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-semibold"></span>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span id="supCatalogScope" class="hidden px-2.5 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-800 font-bold text-[11px]">Chỉ hiển thị sản phẩm của bạn</span>
+          <span class="text-slate-500">Sort:</span>
+          <select id="sortSelect" onchange="applyFilters()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold">
+            <option value="featured">Featured</option>
+            <option value="priceAsc">Price: Low to High</option>
+            <option value="priceDesc">Price: High to Low</option>
+            <option value="poolClose">Pool Nearly Full (%)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ACTIVE FILTER CHIPS -->
+      <div id="activeFilterChips" class="hidden mb-3 flex flex-wrap items-center gap-1.5 text-[11px]"></div>
+
+      <div id="aiNotice" class="hidden mb-3 px-4 py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs flex items-center justify-between">
+        <span id="aiNoticeText" class="text-sky-900 font-medium"></span>
+        <button type="button" onclick="clearSearch()" class="text-sky-700 font-bold hover:underline">Clear</button>
+      </div>
+
+      <div id="productGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+    </main>
+  </div>
+
+  <!-- PRODUCT DETAIL / COA / COMPARISON MODAL -->
+  <div id="detailModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="detailModalContent" class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- PDF VIEWER MODAL (IN-APP A4 PREVIEW) -->
+  <div id="pdfPreviewModal" data-backdrop="true" class="hidden fixed inset-0 z-[58] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#131921] text-white px-5 py-3 flex items-center justify-between shrink-0">
+        <div>
+          <div id="pdfPreviewTitle" class="font-bold text-sm">Certificate Preview</div>
+          <div id="pdfPreviewFile" class="text-[11px] text-slate-300 font-mono"></div>
+        </div>
+        <button type="button" onclick="closeModal('pdfPreviewModal')" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <div id="pdfPreviewBody" class="p-6 overflow-y-auto bg-slate-100 flex-1"></div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-white flex justify-end gap-2 shrink-0">
+        <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">In tài liệu</button>
+        <button type="button" onclick="closeModal('pdfPreviewModal')" class="px-4 py-1.5 rounded-lg border border-slate-300 text-slate-700 font-bold text-xs">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPPLIER PROFILE MODAL -->
+  <div id="supplierProfileModal" data-backdrop="true" class="hidden fixed inset-0 z-[56] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="supplierProfileContent" class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden"></div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" data-backdrop="true" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-[#131921] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold">Account & Role Access</div>
+          <h3 class="font-bold text-base">Đăng nhập / Tạo tài khoản</h3>
+        </div>
+        <button type="button" onclick="closeModal('authModal')" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+      </div>
+
+      <div class="px-5 pt-4 flex gap-2 border-b border-slate-200">
+        <button type="button" id="authTabLogin" onclick="switchAuthTab('login')" class="flex-1 pb-2.5 text-xs font-bold border-b-2 border-emerald-600 text-emerald-700">Đăng nhập</button>
+        <button type="button" id="authTabRegister" onclick="switchAuthTab('register')" class="flex-1 pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500">Tạo tài khoản</button>
+      </div>
+
+      <div id="authPanelLogin" class="p-5 space-y-3 text-xs">
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1">
+          <div class="font-bold text-slate-800">Tài khoản Demo (mật khẩu chung: <span class="font-mono">123456</span>)</div>
+          <div class="flex justify-between"><span><b>Buyer (Verified):</b> An Khang</span><span class="font-mono text-indigo-700 cursor-pointer hover:underline" onclick="quickFillLogin('buyer@ankhang.vn')">buyer@ankhang.vn</span></div>
+          <div class="flex justify-between"><span><b>Buyer (Pending KYB):</b> Hoa Sen</span><span class="font-mono text-amber-700 cursor-pointer hover:underline" onclick="quickFillLogin('buyer.pending@demo.vn')">buyer.pending@demo.vn</span></div>
+          <div class="flex justify-between"><span><b>NCC A:</b> Saigon ChemPharm</span><span class="font-mono text-sky-700 cursor-pointer hover:underline" onclick="quickFillLogin('sales@saigonchempharm.vn')">sales@saigonchempharm.vn</span></div>
+          <div class="flex justify-between"><span><b>NCC B:</b> Dược Phúc Thái</span><span class="font-mono text-sky-700 cursor-pointer hover:underline" onclick="quickFillLogin('sales@duocphucthai.vn')">sales@duocphucthai.vn</span></div>
+          <div class="flex justify-between"><span><b>NCC C:</b> VietBio Ingredients</span><span class="font-mono text-sky-700 cursor-pointer hover:underline" onclick="quickFillLogin('sales@vietbio.vn')">sales@vietbio.vn</span></div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Email *</label>
+          <input id="loginEmail" type="email" value="buyer@ankhang.vn" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Mật khẩu *</label>
+          <input id="loginPass" type="password" value="123456" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="authLogoutBtn" onclick="logoutUser()" class="hidden px-4 py-2 rounded-lg border border-rose-300 text-rose-600 font-bold hover:bg-rose-50">Đăng xuất</button>
+          <button type="button" onclick="loginAccount()" class="flex-1 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Đăng nhập</button>
+        </div>
+      </div>
+
+      <div id="authPanelRegister" class="hidden p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <button type="button" id="authRoleBuyer" onclick="setAuthRole('buyer')" class="py-2 rounded-lg font-bold bg-indigo-600 text-white transition">Buyer (Nhà máy)</button>
+          <button type="button" id="authRoleSupplier" onclick="setAuthRole('supplier')" class="py-2 rounded-lg font-semibold text-slate-600 hover:bg-slate-200 transition">Supplier (NCC)</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-slate-700">Email *</label>
+            <input id="regEmail" type="email" placeholder="email@congty.vn" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700">Mật khẩu *</label>
+            <input id="regPass" type="password" placeholder="Tối thiểu 6 ký tự" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label id="authCompanyLabel" class="font-bold text-slate-700">Tên Nhà máy sản xuất *</label>
+            <input id="authCompany" type="text" placeholder="e.g., Nhà máy Dược Mỹ phẩm An Khang" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700">Mã số thuế (MST) *</label>
+            <input id="authTax" type="text" placeholder="e.g., 0316889922" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 font-mono" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-slate-700">Người phụ trách *</label>
+            <input id="authName" type="text" placeholder="e.g., Nguyễn Văn A" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700">SĐT / Zalo *</label>
+            <input id="authPhone" type="text" placeholder="090x xxx xxx" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Địa chỉ liên hệ / Nhận mẫu *</label>
+          <input id="authAddress" type="text" placeholder="Số nhà, đường, KCN, Tỉnh/TP" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <button type="button" onclick="registerAccount()" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">Tạo tài khoản & Đăng nhập</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REQUEST SAMPLE MODAL -->
+  <div id="sampleModal" data-backdrop="true" class="hidden fixed inset-0 z-[55] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-[#131921] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold">Yêu cầu mẫu thử (Sample Request)</div>
+          <h3 id="sampleModalTitle" class="font-bold text-sm mt-0.5">Xin mẫu thử</h3>
+        </div>
+        <button type="button" onclick="closeModal('sampleModal')" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div class="p-2.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-950 space-y-0.5">
+          <div><b>Gửi tới NCC:</b> <span id="sampleSupplierName">—</span></div>
+          <div><b>Email Sales:</b> <span id="sampleSupplierEmail" class="font-mono font-bold text-sky-700">—</span></div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Tên người nhận / Công ty *</label>
+          <input id="sampleRecipient" type="text" placeholder="e.g., Trần Quốc Bảo (Nhà máy An Khang)" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Số điện thoại liên hệ *</label>
+          <input id="samplePhone" type="text" placeholder="e.g., 0908 112 233" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Địa chỉ nhận mẫu *</label>
+          <input id="sampleAddress" type="text" placeholder="e.g., Lô B4, KCN Tân Bình, TP. HCM" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Ghi chú (tùy chọn)</label>
+          <input id="sampleNote" type="text" placeholder="e.g., Xin mẫu 50g kèm CoA lô mới nhất" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('sampleModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-bold">Hủy</button>
+          <button type="button" onclick="confirmSampleRequest()" class="flex-1 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold">Xác nhận gửi yêu cầu mẫu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOIN POOL MODAL -->
+  <div id="poolModal" data-backdrop="true" class="hidden fixed inset-0 z-[56] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-[#131921] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">Gom đơn nhập khẩu (Join Pool)</div>
+          <h3 id="poolModalTitle" class="font-bold text-sm mt-0.5">Tham gia Pool nguyên liệu</h3>
+        </div>
+        <button type="button" onclick="closeModal('poolModal')" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950 space-y-0.5">
+          <div><b>NCC:</b> <span id="poolSupplierName">—</span></div>
+          <div><b>Tiến độ hiện tại:</b> <span id="poolProgressText" class="font-bold">—</span></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-slate-700">Số lượng tham gia (kg) *</label>
+            <input id="poolQtyKg" type="number" min="1" step="0.5" value="1" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700">SĐT / Zalo Buyer *</label>
+            <input id="poolPhone" type="text" placeholder="090x xxx xxx" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Tên Công ty / Nhà máy (Buyer) *</label>
+          <input id="poolCompany" type="text" placeholder="e.g., Nhà máy Dược Mỹ phẩm An Khang" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Email nhận thông báo chốt pool *</label>
+          <input id="poolEmail" type="email" placeholder="thumua@nhamay.vn" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Ghi chú gom đơn</label>
+          <input id="poolNote" type="text" placeholder="e.g., Cần CoA lô xuất xưởng, ưu tiên ghép lô sớm" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <label class="flex items-start gap-2 text-[11px] text-slate-600 cursor-pointer">
+          <input id="poolModalConfirmCheck" type="checkbox" class="mt-0.5 rounded" />
+          <span>Tôi xác nhận đã liên hệ/trao đổi với Sales NCC và đồng ý giữ chỗ trong Pool.</span>
+        </label>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('poolModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-bold">Hủy</button>
+          <button type="button" onclick="confirmJoinPool()" class="flex-1 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold">Xác nhận Join Pool</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PURCHASE ORDER MODAL -->
+  <div id="purchaseModal" data-backdrop="true" class="hidden fixed inset-0 z-[56] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-[#131921] text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Yêu cầu mua hàng & Làm hợp đồng</div>
+          <h3 id="purchaseModalTitle" class="font-bold text-sm mt-0.5">Yêu cầu mua nguyên liệu</h3>
+        </div>
+        <button type="button" onclick="closeModal('purchaseModal')" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 space-y-0.5">
+          <div><b>Gửi tới NCC:</b> <span id="purchaseSupplierName">—</span></div>
+          <div><b>Email Sales:</b> <span id="purchaseSupplierEmail" class="font-mono font-bold text-emerald-700">—</span></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold text-slate-700">Số lượng dự kiến *</label>
+            <input id="purchaseQty" type="text" placeholder="e.g., 50 kg, 100 kg" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700">SĐT / Zalo Buyer *</label>
+            <input id="purchasePhone" type="text" placeholder="090x xxx xxx" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Tên Công ty / Nhà máy (Buyer) *</label>
+          <input id="purchaseCompany" type="text" placeholder="e.g., Nhà máy Dược Mỹ phẩm An Khang" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Email nhận báo giá & hợp đồng *</label>
+          <input id="purchaseBuyerEmail" type="email" placeholder="thumua@nhamay.vn" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700">Ghi chú hợp đồng</label>
+          <input id="purchaseNote" type="text" placeholder="e.g., Xuất VAT, cần hợp đồng nguyên tắc, giao đợt 1" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('purchaseModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-bold">Hủy</button>
+          <button type="button" onclick="confirmPurchaseRequest()" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Gửi yêu cầu & Tạo mã REQ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CANCEL / REJECT REASON MODAL -->
+  <div id="cancelReasonModal" data-backdrop="true" class="hidden fixed inset-0 z-[62] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="bg-rose-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <div id="cancelModalTag" class="text-[10px] uppercase tracking-wider text-rose-200 font-bold">Xác nhận hủy / từ chối</div>
+          <h3 id="cancelModalTitle" class="font-bold text-sm mt-0.5">Nhập lý do hủy</h3>
+        </div>
+        <button type="button" onclick="cancelReasonAbort()" class="text-rose-200 hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div id="cancelModalTarget" class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 font-semibold"></div>
+        <div>
+          <label class="font-bold text-slate-700">Lý do hủy / từ chối (hiển thị cho Buyer)</label>
+          <textarea id="cancelReasonInput" rows="3" placeholder="e.g., Hết hàng tồn kho, không đáp ứng MOQ, chưa có CoA lô mới..." class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+        </div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="cancelReasonAbort()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-bold">Quay lại</button>
+          <button type="button" onclick="confirmCancelReason()" class="flex-1 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">Xác nhận hủy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMAIL / RFQ SUMMARY DRAFT MODAL -->
+  <div id="emailDraftModal" data-backdrop="true" class="hidden fixed inset-0 z-[59] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="bg-[#131921] text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Bản nháp Email gửi Sales</div>
+          <h3 id="emailDraftTitle" class="font-bold text-sm mt-0.5">Mã yêu cầu: REQ-xxxx</h3>
+        </div>
+        <button type="button" onclick="closeModal('emailDraftModal')" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <pre id="emailDraftBody" class="p-3 rounded-xl bg-slate-50 border border-slate-200 whitespace-pre-wrap font-mono text-[11px] text-slate-800 max-h-72 overflow-y-auto"></pre>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="copyEmailDraft()" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold flex items-center justify-center gap-1.5 shadow-sm transition">📋 Copy email</button>
+          <button type="button" onclick="sendEmailDraft()" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-1.5 shadow-sm transition">✉️ Gửi email trực tiếp</button>
+          <button type="button" onclick="closeModal('emailDraftModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-bold">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPPLIER PORTAL MODAL (4 STEPS) -->
+  <div id="supplierModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="bg-[#131921] text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div>
+          <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold uppercase">Seller Portal • Chế độ Người bán</span>
+          <h3 class="font-bold text-lg mt-0.5">Cổng Quản lý Nhà Cung Cấp (Bán hàng, CoA, Pool & Báo giá RFQ)</h3>
+          <div id="supScopeHint" class="text-[10px] text-cyan-200/80 mt-0.5">Chế độ Demo: hiển thị dữ liệu sàn & cập nhật đồng bộ hai chiều Buyer ↔ Supplier</div>
+        </div>
+        <button type="button" onclick="closeModal('supplierModal')" class="text-slate-300 hover:text-white text-xl font-bold">✕</button>
+      </div>
+
+      <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto shrink-0">
+        <button type="button" id="supTab1" onclick="setSupplierStep(1)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition whitespace-nowrap">1 Hồ sơ pháp lý</button>
+        <span class="text-slate-400 text-xs">›</span>
+        <button type="button" id="supTab2" onclick="setSupplierStep(2)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">2 Dashboard & Cảnh báo CoA</button>
+        <span class="text-slate-400 text-xs">›</span>
+        <button type="button" id="supTab3" onclick="setSupplierStep(3)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">3 Upload CoA & Đăng nguyên liệu</button>
+        <span class="text-slate-400 text-xs">›</span>
+        <button type="button" id="supTab4" onclick="setSupplierStep(4)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">4 Pool, PO, Lịch sử & RFQ</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto flex-1 space-y-4">
+        <div id="supStep1" class="space-y-4 text-xs">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div><label class="font-bold text-slate-700">Tên công ty / Nhà cung cấp *</label><input id="supCompany" type="text" value="Công ty TNHH Nguyên liệu Á Châu" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-bold text-slate-700">Mã số thuế (MST) *</label><input id="supTax" type="text" value="0316889922" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-bold text-slate-700">Sales Rep / Người phụ trách *</label><input id="supSales" type="text" value="Nguyễn Minh Quân" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-bold text-slate-700">Số điện thoại / Zalo *</label><input id="supPhone" type="text" value="0909 555 777" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div class="md:col-span-2"><label class="font-bold text-slate-700">Địa chỉ kho / Văn phòng *</label><input id="supAddress" type="text" value="KCN Tân Bình, TP. Hồ Chí Minh" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          </div>
+          <div class="p-4 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-center space-y-1">
+            <div class="font-bold text-slate-700">Upload Giấy phép kinh doanh / GSP / GDP (PDF, JPG)</div>
+            <input type="file" accept=".pdf,.jpg,.png" class="mt-2 text-xs" />
+          </div>
+        </div>
+
+        <div id="supStep2" class="hidden space-y-4 text-xs">
+          <div id="supCoaAlerts" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1"></div>
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold text-slate-500 mr-1 uppercase text-[10px]">Slicer Grade:</span>
+              <button type="button" data-grade="ALL" onclick="setSupDashGrade('ALL')" class="sup-slicer-btn px-2.5 py-1 rounded-full bg-slate-900 text-white font-bold text-[11px]">Tất cả</button>
+              <button type="button" data-grade="Pharma Grade" onclick="setSupDashGrade('Pharma Grade')" class="sup-slicer-btn px-2.5 py-1 rounded-full bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]">Pharma</button>
+              <button type="button" data-grade="Food Grade" onclick="setSupDashGrade('Food Grade')" class="sup-slicer-btn px-2.5 py-1 rounded-full bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]">Food</button>
+              <button type="button" data-grade="Cosmetic Grade" onclick="setSupDashGrade('Cosmetic Grade')" class="sup-slicer-btn px-2.5 py-1 rounded-full bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]">Cosmetic</button>
+            </div>
+            <select id="supDashPayFilter" onchange="renderSupplierDashboard()" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-[11px]">
+              <option value="ALL">Công nợ: Tất cả</option><option value="Net 30">Net 30</option><option value="Net 45">Net 45</option><option value="Net 60">Net 60</option><option value="COD">COD</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-white"><div class="flex items-center justify-between gap-2 mb-2"><div class="font-bold text-slate-800">Phân bố theo Quality Grade</div><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">Toàn danh mục (15 mã)</span></div><div id="supChartGrade" class="space-y-2.5"></div></div>
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-white"><div class="flex items-center justify-between gap-2 mb-2"><div class="font-bold text-slate-800">Top Tiến độ Gom đơn Pool (%)</div><span id="supPoolScopeBadge" class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-[10px] font-semibold">Theo slicer hiện tại</span></div><div id="supChartPool" class="space-y-2"></div></div>
+          </div>
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase">
+                <tr><th class="p-2.5">Nguyên liệu</th><th class="p-2.5">CAS No.</th><th class="p-2.5">Grade</th><th class="p-2.5">Giá Spot (VNĐ/kg)</th><th class="p-2.5">Công nợ</th><th class="p-2.5">Pool</th><th class="p-2.5 text-right">Thao tác</th></tr>
+              </thead>
+              <tbody id="supDashboardTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="supStep3" class="hidden space-y-4 text-xs">
+          <div class="p-5 rounded-xl border-2 border-dashed border-sky-300 bg-sky-50/70 text-center space-y-2">
+            <div class="font-bold text-sm text-sky-900">1. Upload file CoA (PDF/Ảnh) — AI sẽ tự động trích xuất thông tin</div>
+            <div class="flex justify-center gap-2 pt-1">
+              <label class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold cursor-pointer">Chọn file CoA...<input type="file" accept=".pdf,.jpg,.png" class="hidden" onchange="handleCoaUploadAndExtract(this)" /></label>
+              <button type="button" onclick="handleCoaUploadAndExtract(null)" class="px-4 py-2 rounded-lg bg-white border border-sky-300 text-sky-700 font-bold hover:bg-sky-50">Thử trích xuất mẫu (Demo)</button>
+            </div>
+          </div>
+          <div id="casGradeConflictWarn" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold"></div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div><label class="font-bold text-slate-700">Tên nguyên liệu (EN) *</label><input id="supNameEn" type="text" placeholder="e.g., Alpha-Arbutin 99%" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-bold text-slate-700">Tên tiếng Việt *</label><input id="supNameVi" type="text" placeholder="e.g., Alpha-Arbutin làm trắng da" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-bold text-slate-700">Số CAS *</label><input id="supCas" type="text" oninput="checkCasGradeConflict()" placeholder="e.g., 84380-01-8" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-bold text-slate-700">Tên khoa học / INCI</label><input id="supSci" type="text" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-bold text-slate-700">Quality Grade (chỉ 1 grade) *</label><select id="supGrade" onchange="checkCasGradeConflict()" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"><option value="Cosmetic Grade">Cosmetic Grade (Mỹ phẩm)</option><option value="Pharma Grade">Pharma Grade (Dược phẩm)</option><option value="Food Grade">Food Grade (Thực phẩm / TPCN)</option></select></div>
+            <div><label class="font-bold text-slate-700">Tiêu chuẩn (Standards)</label><input id="supStd" type="text" value="USP, GMP, ISO" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-bold text-slate-700">Giá bán lẻ 1–9 kg (VNĐ/kg)</label><input id="supPrice" type="number" min="0" step="1000" placeholder="VNĐ/kg" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-bold text-slate-700">MOQ (Mua tối thiểu) *</label><input id="supMoq" type="text" value="1 kg" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+            <div><label class="font-bold text-slate-700">Công nợ</label><select id="supPay" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"><option value="Net 30">Net 30</option><option value="Net 45">Net 45</option><option value="Net 60">Net 60</option><option value="COD">COD</option></select></div>
+            <div class="flex items-end gap-4 pb-2">
+              <label class="flex items-center gap-1.5 font-semibold"><input id="supSample" type="checkbox" checked class="rounded" /> Có mẫu thử</label>
+              <label class="flex items-center gap-1.5 font-semibold"><input id="supPool" type="checkbox" checked class="rounded" /> Mở Pool 25kg</label>
+            </div>
+          </div>
+        </div>
+
+        <div id="supStep4" class="hidden space-y-5 text-xs">
+          <div>
+            <div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm text-slate-900">1. Đơn Pool đang gom (Đang gom → Đủ MOQ → Chốt PO)</h4><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 text-[10px] font-bold">Pool Pipeline</span></div>
+            <div id="supPoolsUpdateList" class="space-y-2"></div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm text-slate-900">2. Đơn PO đang xử lý & Hủy đơn (Đồng bộ Buyer)</h4><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[10px] font-bold">Audit Log Enabled</span></div>
+            <div id="supOrdersUpdateList" class="space-y-2"></div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm text-slate-900">3. Lịch sử đơn Hoàn thành / Đã hủy</h4><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">Đã khóa</span></div>
+            <div id="supOrdersHistoryList" class="space-y-2"></div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm text-slate-900">4. Báo giá ngược cho RFQ từ Nhà máy <span class="text-rose-600">(Bắt buộc đính kèm CoA)</span></h4></div>
+            <div id="supRfqQuoteList" class="space-y-2"></div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-2"><h4 class="font-bold text-sm text-slate-900">5. Cập nhật trạng thái Mẫu thử (bao gồm Từ chối / Hủy mẫu)</h4></div>
+            <div id="supSampleUpdateList" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between shrink-0">
+        <button type="button" id="supBackBtn" onclick="setSupplierStep(supplierStep - 1)" class="hidden px-4 py-2 rounded-lg border border-slate-300 bg-white font-bold text-xs text-slate-700">← Quay lại</button>
+        <div class="ml-auto flex items-center gap-2">
+          <button type="button" onclick="closeModal('supplierModal')" class="px-4 py-2 rounded-lg border border-slate-300 bg-white font-bold text-xs text-slate-700">Đóng</button>
+          <button type="button" id="supNextBtn" onclick="setSupplierStep(supplierStep + 1)" class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">Tiếp theo →</button>
+          <button type="button" id="supPublishBtn" onclick="publishSupplierProduct()" class="hidden px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Đăng lên sàn BioSource VN (Live)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT INGREDIENT MODAL -->
+  <div id="editProductModal" data-backdrop="true" class="hidden fixed inset-0 z-[55] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="bg-[#131921] text-white px-5 py-4 flex items-center justify-between">
+        <div><div class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold">Chỉnh sửa & Bổ sung hồ sơ</div><h3 id="editProdTitle" class="font-bold text-sm mt-0.5">Sửa nguyên liệu</h3></div>
+        <button type="button" onclick="closeModal('editProductModal')" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <input id="editProdId" type="hidden" />
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="font-bold text-slate-700">Giá Spot (VNĐ/kg)</label><input id="editProdPrice" type="number" min="0" step="1000" placeholder="VNĐ/kg" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          <div><label class="font-bold text-slate-700">MOQ</label><input id="editProdMoq" type="text" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="font-bold text-slate-700">Công nợ</label><select id="editProdPay" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"><option value="Net 30">Net 30</option><option value="Net 45">Net 45</option><option value="Net 60">Net 60</option><option value="COD">COD</option></select></div>
+          <div><label class="font-bold text-slate-700">Tên hiển thị (EN)</label><input id="editProdName" type="text" class="mt-1 w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+        </div>
+        <div class="pt-2 border-t border-slate-200 space-y-2">
+          <div class="font-bold text-slate-800">Giấy tờ / Chứng từ hiện có:</div>
+          <div id="editProdDocsList" class="space-y-1 max-h-28 overflow-y-auto"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <input id="editNewDocLabel" type="text" placeholder="Tên giấy tờ" class="px-3 py-2 rounded-lg border border-slate-300" />
+            <label class="px-3 py-2 rounded-lg bg-sky-50 border border-sky-300 text-sky-700 font-bold text-center cursor-pointer">+ Chọn file PDF/Ảnh<input id="editNewDocFile" type="file" accept=".pdf,.jpg,.png" class="hidden" onchange="addDocToEditedProduct(this)" /></label>
+          </div>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('editProductModal')" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-bold">Hủy</button>
+          <button type="button" onclick="saveEditedProduct()" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Lưu thay đổi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUYER PORTAL MODAL -->
+  <div id="buyerModal" data-backdrop="true" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="bg-[#131921] text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div><span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold uppercase">Buyer Portal</span><h3 class="font-bold text-lg mt-0.5">Cổng Quản lý Nhà máy Sản xuất</h3></div>
+        <button type="button" onclick="closeModal('buyerModal')" class="text-slate-300 hover:text-white text-xl font-bold">✕</button>
+      </div>
+      <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex items-center gap-2 overflow-x-auto shrink-0">
+        <button type="button" id="buyTab1" onclick="setBuyerTab(1)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition whitespace-nowrap">1. Đơn PO & Hợp đồng</button>
+        <button type="button" id="buyTab4" onclick="setBuyerTab(4)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">2. Tiến độ Gom Pool</button>
+        <button type="button" id="buyTab2" onclick="setBuyerTab(2)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">3. Đăng RFQ tìm hoạt chất hiếm</button>
+        <button type="button" id="buyTab3" onclick="setBuyerTab(3)" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition whitespace-nowrap">4. Theo dõi Mẫu thử (Sample)</button>
+      </div>
+      <div class="p-6 overflow-y-auto flex-1 text-xs">
+        <div id="buyPanel1" class="space-y-3"></div>
+        <div id="buyPanel4" class="hidden space-y-3"></div>
+        <div id="buyPanel2" class="hidden space-y-4">
+          <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-3">
+            <div class="font-bold text-sm text-indigo-950">Đăng RFQ — Yêu cầu tìm nguyên liệu hiếm</div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input id="rfqName" type="text" placeholder="Tên nguyên liệu *" class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+              <input id="rfqCas" type="text" placeholder="Số CAS" class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+              <select id="rfqGrade" class="px-3 py-2 rounded-lg border border-slate-300 bg-white"><option value="Pharma Grade">Pharma Grade</option><option value="Food Grade">Food Grade</option><option value="Cosmetic Grade">Cosmetic Grade</option></select>
+              <input id="rfqQty" type="number" min="1" value="10" class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+              <input id="rfqDeadline" type="date" value="2027-01-15" class="px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+              <button type="button" onclick="submitBuyerRfq()" class="py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">+ Gửi RFQ tới các NCC</button>
+            </div>
+          </div>
+          <div id="buyerRfqList" class="space-y-2"></div>
+        </div>
+        <div id="buyPanel3" class="hidden space-y-3"></div>
+      </div>
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex justify-end shrink-0">
+        <button type="button" onclick="closeModal('buyerModal')" class="px-4 py-2 rounded-lg border border-slate-300 bg-white font-bold text-xs text-slate-700">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-[70] bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-semibold max-w-sm"></div>
+
+  <script>
+    const STORAGE_KEY = 'biosource_vn_state_v8_8';
+    const PO_STAGES = ['Đã yêu cầu mua', 'Đang làm hợp đồng', 'Đang vận chuyển', 'Đã nhận hàng', 'Đã hủy đơn hàng'];
+    const PO_CANCELLED_IDX = 4;
+    const POOL_STAGES = ['Đang gom', 'Đủ MOQ', 'Chốt PO'];
+    const SAMPLE_STAGES = ['Đang chờ NCC xác nhận', 'Đang gửi mẫu', 'Đã nhận mẫu', 'Từ chối cung cấp mẫu (Đã hủy)'];
+    const SAMPLE_CANCELLED_IDX = 3;
+
+    const DEFAULT_USERS = [
+      { email: 'buyer@ankhang.vn', pass: '123456', role: 'buyer', kybStatus: 'verified', tax: '0311223344', company: 'Nhà máy Dược Mỹ phẩm An Khang', name: 'Trần Quốc Bảo', phone: '0908 112 233', address: 'Lô B4, KCN Tân Bình, TP. HCM' },
+      { email: 'buyer.pending@demo.vn', pass: '123456', role: 'buyer', kybStatus: 'pending', tax: '0319998877', company: 'Xưởng Mỹ phẩm Hoa Sen (Chưa duyệt)', name: 'Lê Minh Thư', phone: '0901 234 567', address: 'KCN Sóng Thần, Bình Dương' },
+      { email: 'sales@saigonchempharm.vn', pass: '123456', role: 'supplier', tax: '0314556677', company: 'Saigon ChemPharm Import Co., Ltd', name: 'Phạm Thu Hà', phone: '0903 888 999', address: 'Q.7, TP. HCM' },
+      { email: 'sales@duocphucthai.vn', pass: '123456', role: 'supplier', tax: '0103906607', company: 'Công ty CP Dược Phúc Thái', name: 'Đinh Quang Hoàn', phone: '0368 255 979', address: 'Lô CN10, KCN Phú Nghĩa, Hà Nội' },
+      { email: 'sales@vietbio.vn', pass: '123456', role: 'supplier', tax: '0315998811', company: 'VietBio Ingredients JSC', name: 'Đặng Minh Tuấn', phone: '0988 222 333', address: 'KCN Tân Tạo, TP. HCM' }
+    ];
+
+    const SUPPLIERS_DB = {
+      'Công ty CP Dược Phúc Thái': { tax: '0103906607', license: 'Tự CB: 62/PT/2026 • Eurofins VILAS 238', rep: 'Đinh Quang Hoàn (TGĐ)', phone: '0368 255 979', email: 'sales@duocphucthai.vn', address: 'Lô CN10, KCN Phú Nghĩa, Xã Phú Nghĩa, TP. Hà Nội' },
+      'Công ty CP Green Advanced Solutions': { tax: '1101988221', license: 'GPKD • Tự CB 03/GRAS/2024', rep: 'Lê Hoàng Nam', phone: '0912 345 678', email: 'nam.le@greenadvanced.vn', address: 'KCN Đức Hòa, Long An / TP. HCM' },
+      'Apollo Ingredients (India)': { tax: 'IN-27AABCA1234', license: 'USP 36 • ISO 22000', rep: 'Rajesh Kumar', phone: '+91 22 4000 1234', email: 'sales@apolloingredients.in', address: 'Mumbai, India / Kho HCM' },
+      'Saigon ChemPharm Import Co., Ltd': { tax: '0314556677', license: 'GSP/GDP • ISO', rep: 'Phạm Thu Hà', phone: '0903 888 999', email: 'ha.pham@saigonchempharm.vn', address: 'Q.7, TP. HCM' },
+      'VietBio Ingredients JSC': { tax: '0315998811', license: 'GMP • ISO 22000', rep: 'Đặng Minh Tuấn', phone: '0988 222 333', email: 'tuan.dang@vietbio.vn', address: 'KCN Tân Tạo, TP. HCM' },
+      'Hanoi PharmaSource Co., Ltd': { tax: '0108776655', license: 'GSP/GDP • BP/USP', rep: 'Nguyễn Thị Lan', phone: '0904 111 222', email: 'lan.nguyen@hanoipharmasource.vn', address: 'Q. Thanh Xuân, Hà Nội' },
+      'Mekong BioExtract Ltd': { tax: '1801556677', license: 'ISO 22000 • HACCP', rep: 'Võ Thị Mai', phone: '0939 777 888', email: 'mai.vo@mekongbioextract.vn', address: 'TP. Cần Thơ' }
+    };
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'malto-de1012', code: 'MD', badgeColor: 'bg-emerald-700', name: 'Maltodextrin DE10-12', sci: 'Maltodextrin (DE 10-12%)', vi: 'Nguyên liệu thực phẩm Maltodextrin DE10-12 (Dược Phúc Thái)',
+        cas: '9050-36-6', qualityGrade: 'Food Grade', standards: ['ISO', 'GMP'], priceVnd: null, moq: '25 kg', trend: 'NEW', paymentTerms: 'Net 30',
+        delivery: '2–3 Days (Hà Nội)', supplier: 'Công ty CP Dược Phúc Thái', inStockLocal: true, poolCurrent: 0, poolTarget: 25, sampleAvailable: true,
+        assay: 'DE 10–12% (Heilongjiang Dragon Phoenix, China)', heavyMetals: 'Cd, As, Pb, Hg: Không phát hiện (AOAC 2015.01)', micro: 'Salmonella, E.coli, Nấm men/mốc, TPC: Không phát hiện (LOD=10)',
+        docs: [
+          { name: '62.PT.2026_TuCongBo.pdf', label: 'Bản Tự Công Bố 62/PT/2026 (24/04/2026)', lotNo: 'HJ20251018', expiryDate: '2027-04-24' },
+          { name: 'Eurofins_AR-26-VD-095647-01.pdf', label: 'Phiếu Kiểm Nghiệm Eurofins VILAS 238', lotNo: 'HJ20251018', expiryDate: '2027-06-30' },
+          { name: 'NhanPhu_Maltodextrin_DE10-12.pdf', label: 'Nhãn phụ & Mẫu nhãn 25kg/bao (Halal)', lotNo: 'HJ20251018', expiryDate: '2028-01-01' }
+        ],
+        keywords: ['maltodextrin', 'de10-12', 'nguyen lieu thuc pham', 'duoc phuc thai', '9050-36-6', 'bot bap']
+      },
+      {
+        id: 'ye-pc605l', code: 'YE', badgeColor: 'bg-amber-600', name: 'Yeast Extract PC605L', sci: 'Saccharomyces cerevisiae Extract', vi: 'Cao men bia / Chiết xuất nấm men PC605L',
+        cas: '8013-01-2', qualityGrade: 'Food Grade', standards: ['GB/T', 'ISO', 'GMP'], priceVnd: 285000, moq: '20 kg', trend: '-1.8%', paymentTerms: 'Net 30',
+        delivery: '2–3 Days (Long An / HCM)', supplier: 'Công ty CP Green Advanced Solutions', inStockLocal: true, poolCurrent: 16, poolTarget: 20, sampleAvailable: true,
+        assay: 'Total Nitrogen ≥ 8.0% | Actual: 11.8%', heavyMetals: 'Pb < 2 ppm | As < 2 ppm | Hg ≤ 0.05', micro: 'TPC < 10 CFU/g | Coliform < 0.3 MPN/g',
+        docs: [
+          { name: 'COA_PC605L_2026032701B2.pdf', label: 'CoA Angel Yeast (Lot 2026032701B2)', lotNo: '2026032701B2', expiryDate: '2027-01-20' },
+          { name: 'TuCongBo_03_GRAS_2024.pdf', label: 'Bản Tự Công Bố 03/GRAS/2024', lotNo: '2026032701B2', expiryDate: '2027-12-31' },
+          { name: 'VILAS357_HoanVu_241209023.pdf', label: 'Phiếu Kiểm Nghiệm VILAS 357', lotNo: '2026032701B2', expiryDate: '2027-08-15' }
+        ],
+        keywords: ['cao men bia', 'nam men', 'yeast extract', 'thuc pham', 'tpcn', '8013-01-2']
+      },
+      {
+        id: 'nc-20', code: 'NC20', badgeColor: 'bg-orange-500', name: 'Nano Curcumin 20%', sci: 'Curcuma longa Rhizome Extract', vi: 'Nano Curcumin 20% (So sánh 4 NCC Việt Nam)',
+        cas: '458-37-7', qualityGrade: 'Food Grade', standards: ['USP', 'GMP', 'ISO'], priceVnd: 788000, moq: '1 kg', trend: '-3.2%', paymentTerms: 'Net 30',
+        delivery: '2–3 Days (HCM / HN)', supplier: 'Saigon ChemPharm Import Co., Ltd', inStockLocal: true, poolCurrent: 17, poolTarget: 25, sampleAvailable: true,
+        assay: 'Total Curcuminoids ≥ 20.25% (HPLC)', heavyMetals: 'Pb, As, Cd, Hg < 0.05 ppm', micro: 'TPC < 10.000 CFU/g | Absent E.coli',
+        docs: [{ name: 'COA_NanoCurcumin20_SaigonChemPharm.pdf', label: 'CoA Nano Curcumin 20%', lotNo: 'NC-2609A', expiryDate: '2027-09-01' }],
+        competingOffers: [
+          { supplier: 'Saigon ChemPharm Import Co., Ltd', grade: 'Food Grade', paymentTerms: 'Net 30', lotNo: 'NC-2609A', expiryDate: '2027-09-01', priceVnd: 1068000, moq: '1 kg', std: 'USP 36 / ISO 22000', assay: '20.25%', delivery: '2–3 Days (HCM)', docName: 'COA_NanoCurcumin20_SaigonChemPharm.pdf', docLabel: 'CoA Saigon ChemPharm' },
+          { supplier: 'VietBio Ingredients JSC', grade: 'Food Grade', paymentTerms: 'Net 45', lotNo: 'VB-2610B', expiryDate: '2027-10-15', priceVnd: 1233000, moq: '5 kg', std: 'USP / Non-GMO', assay: '20.62%', delivery: '2–4 Days (HCM)', docName: 'COA_NanoCurcumin20_VietBio.pdf', docLabel: 'CoA VietBio' },
+          { supplier: 'Hanoi PharmaSource Co., Ltd', grade: 'Food Grade', paymentTerms: 'Net 60', lotNo: 'HP-2608C', expiryDate: '2027-02-10', priceVnd: 1144000, moq: '1 kg', std: 'GMP / ISO 22000', assay: '≥ 20.0%', delivery: '2–3 Days (HN)', docName: 'Spec_NanoCurcumin20_HanoiPharma.pdf', docLabel: 'Spec Hanoi PharmaSource' },
+          { supplier: 'Công ty CP Dược Phúc Thái', grade: 'Food Grade', paymentTerms: 'Net 30', lotNo: 'PT-2611D', expiryDate: '2028-01-12', priceVnd: 788000, moq: '25 kg', std: 'ISO / GMP (CWS-10)', assay: '18.50%', delivery: '2–3 Days (HN)', docName: 'TuCongBo_NanoCurcumin20_PhucThai.pdf', docLabel: 'Tự công bố Dược Phúc Thái' }
+        ],
+        keywords: ['nghe', 'curcumin', 'nano curcumin', 'da day', 'khang viem', '458-37-7']
+      },
+      {
+        id: 'nia-b3', code: 'B3', badgeColor: 'bg-sky-600', name: 'Niacinamide (Vitamin B3)', sci: 'Nicotinamide', vi: 'Vitamin B3 / Niacinamide trắng da',
+        cas: '98-92-0', qualityGrade: 'Cosmetic Grade', standards: ['USP', 'BP', 'GMP', 'GSP/GDP'], priceVnd: 369000, moq: '1 kg', trend: '-2.1%', paymentTerms: 'Net 30',
+        delivery: 'Same-day / 24h (HCM)', supplier: 'Saigon ChemPharm Import Co., Ltd', inStockLocal: true, poolCurrent: 18, poolTarget: 25, sampleAvailable: true,
+        assay: '99.8% (Titration / USP)', heavyMetals: 'Pb < 1 ppm | As < 1 ppm', micro: 'TPC < 100 CFU/g',
+        docs: [
+          { name: 'COA_Niacinamide_USP.pdf', label: 'CoA Niacinamide USP', lotNo: 'NIA-2605', expiryDate: '2027-01-18' },
+          { name: 'MSDS_Niacinamide.pdf', label: 'MSDS', lotNo: 'NIA-2605', expiryDate: '2028-05-01' }
+        ],
+        keywords: ['trang da', 'niacinamide', 'vitamin b3', 'my pham', 'duoc dung', '98-92-0']
+      },
+      {
+        id: 'ha-01', code: 'HA', badgeColor: 'bg-purple-600', name: 'Sodium Hyaluronate (HA)', sci: 'Sodium Hyaluronate', vi: 'Acid Hyaluronic dưỡng ẩm',
+        cas: '9067-32-7', qualityGrade: 'Cosmetic Grade', standards: ['ISO', 'GMP', 'USP'], priceVnd: 4703000, moq: '10 g', trend: '+0.8%', paymentTerms: 'Net 45',
+        delivery: '24h (HCM/HN)', supplier: 'VietBio Ingredients JSC', inStockLocal: true, poolCurrent: 12, poolTarget: 25, sampleAvailable: true,
+        assay: '95.4% Glucuronic Acid', heavyMetals: 'Total < 10 ppm', micro: 'TPC < 100 CFU/g',
+        docs: [{ name: 'COA_HA_1.2MDa.pdf', label: 'CoA HA 1.2 MDa', lotNo: 'HA-1226', expiryDate: '2027-12-01' }],
+        keywords: ['duong am', 'ha', 'hyaluronic', 'cap am', 'chong lao hoa', '9067-32-7']
+      },
+      {
+        id: 'para-dc', code: 'PA', badgeColor: 'bg-indigo-600', name: 'Paracetamol (Acetaminophen) DC', sci: 'N-(4-hydroxyphenyl)acetamide', vi: 'Paracetamol hạ sốt, giảm đau',
+        cas: '103-90-2', qualityGrade: 'Pharma Grade', standards: ['BP', 'USP', 'GMP', 'GSP/GDP'], priceVnd: 214000, moq: '25 kg', trend: '-0.9%', paymentTerms: 'Net 60',
+        delivery: '2–3 Days (HN/HCM)', supplier: 'Hanoi PharmaSource Co., Ltd', inStockLocal: true, poolCurrent: 21, poolTarget: 25, sampleAvailable: true,
+        assay: '99.9% (BP 2023)', heavyMetals: 'Pb < 1 ppm | Pass', micro: 'TPC < 100 CFU/g',
+        docs: [{ name: 'COA_Paracetamol_BP.pdf', label: 'CoA Paracetamol BP', lotNo: 'PA-2607', expiryDate: '2027-07-30' }],
+        keywords: ['ha sot', 'giam dau', 'paracetamol', 'duoc pham', '103-90-2']
+      },
+      {
+        id: 'arb-99', code: 'AA', badgeColor: 'bg-pink-600', name: 'Alpha-Arbutin 99%', sci: '4-Hydroxyphenyl-alpha-D-glucopyranoside', vi: 'Alpha-Arbutin trắng da, mờ thâm',
+        cas: '84380-01-8', qualityGrade: 'Cosmetic Grade', standards: ['ISO', 'GMP'], priceVnd: 2161000, moq: '10 g', trend: '-1.5%', paymentTerms: 'COD',
+        delivery: '3–5 Days (HCM)', supplier: 'VietBio Ingredients JSC', inStockLocal: false, poolCurrent: 14, poolTarget: 25, sampleAvailable: true,
+        assay: '99.6% (HPLC)', heavyMetals: 'Pb < 2 ppm | As < 1 ppm', micro: 'TPC < 100 CFU/g',
+        docs: [{ name: 'COA_AlphaArbutin_99.pdf', label: 'CoA Alpha-Arbutin', lotNo: 'AA-2611', expiryDate: '2027-11-20' }],
+        keywords: ['trang da', 'mo tham', 'alpha arbutin', 'nam', '84380-01-8']
+      },
+      {
+        id: 'cham-ext', code: 'CM', badgeColor: 'bg-emerald-600', name: 'Chamomile Extract (Bisabolol)', sci: 'Chamomilla recutita Flower Extract', vi: 'Chiết xuất Cúc La Mã làm dịu da',
+        cas: '84082-60-0', qualityGrade: 'Cosmetic Grade', standards: ['ISO', 'GMP'], priceVnd: 966000, moq: '100 ml', trend: '+1.2%', paymentTerms: 'Net 30',
+        delivery: '2–3 Days (HCM)', supplier: 'Mekong BioExtract Ltd', inStockLocal: true, poolCurrent: 25, poolTarget: 25, sampleAvailable: true,
+        assay: 'α-Bisabolol ≥ 0.8%', heavyMetals: 'Pb < 1 ppm | As < 0.5 ppm', micro: 'TPC < 500 CFU/g',
+        docs: [{ name: 'COA_Chamomile_Bisabolol.pdf', label: 'CoA Cúc La Mã', lotNo: 'CM-2609', expiryDate: '2027-09-15' }],
+        keywords: ['cuc la ma', 'lam diu', 'chamomile', 'bisabolol', '84082-60-0', 'tinh dau']
+      },
+      {
+        id: 'vitc-l', code: 'VC', badgeColor: 'bg-amber-500', name: 'L-Ascorbic Acid (Vitamin C)', sci: 'Ascorbic Acid', vi: 'Vitamin C chống oxy hóa, tăng đề kháng',
+        cas: '50-81-7', qualityGrade: 'Food Grade', standards: ['USP', 'BP', 'GMP', 'ISO'], priceVnd: 173000, moq: '5 kg', trend: '-4.0%', paymentTerms: 'Net 30',
+        delivery: 'Same-day (HCM/HN)', supplier: 'Saigon ChemPharm Import Co., Ltd', inStockLocal: true, poolCurrent: 20, poolTarget: 25, sampleAvailable: true,
+        assay: '99.7% (USP)', heavyMetals: 'Pb < 2 ppm', micro: 'TPC < 100 CFU/g',
+        docs: [{ name: 'COA_VitaminC_USP.pdf', label: 'CoA Vitamin C USP', lotNo: 'VC-2610', expiryDate: '2027-10-10' }],
+        keywords: ['vitamin c', 'tang de khang', 'chong oxy hoa', 'ascorbic', '50-81-7']
+      },
+      {
+        id: 'egcg-50', code: 'GT', badgeColor: 'bg-teal-600', name: 'Green Tea Extract (EGCG 50%)', sci: 'Camellia sinensis Leaf Extract', vi: 'Chiết xuất Trà xanh chống lão hóa',
+        cas: '989-51-5', qualityGrade: 'Food Grade', standards: ['ISO', 'GMP'], priceVnd: 1373000, moq: '1 kg', trend: '0.0%', paymentTerms: 'Net 45',
+        delivery: '4–6 Days (Import)', supplier: 'Mekong BioExtract Ltd', inStockLocal: false, poolCurrent: 10, poolTarget: 25, sampleAvailable: true,
+        assay: 'EGCG 51.2% (HPLC)', heavyMetals: 'Pb < 1 ppm | As < 1 ppm', micro: 'TPC < 1.000 CFU/g',
+        docs: [{ name: 'COA_GreenTea_EGCG50.pdf', label: 'CoA EGCG 50%', lotNo: 'GT-2606', expiryDate: '2027-06-01' }],
+        keywords: ['tra xanh', 'egcg', 'chong lao hoa', '989-51-5']
+      },
+      {
+        id: 'mcc-102', code: 'MC', badgeColor: 'bg-slate-600', name: 'Microcrystalline Cellulose (MCC 102)', sci: 'Cellulose', vi: 'Tá dược dập thẳng MCC 102',
+        cas: '9004-34-6', qualityGrade: 'Pharma Grade', standards: ['USP', 'BP', 'GMP', 'GSP/GDP'], priceVnd: 107000, moq: '20 kg', trend: '-0.5%', paymentTerms: 'Net 60',
+        delivery: '24h (HCM/HN)', supplier: 'Hanoi PharmaSource Co., Ltd', inStockLocal: true, poolCurrent: 25, poolTarget: 25, sampleAvailable: false,
+        assay: 'LOD ≤ 5.0% | pH 5.0–7.5', heavyMetals: 'Total < 10 ppm', micro: 'TPC < 1.000 CFU/g',
+        docs: [{ name: 'COA_MCC102_USP.pdf', label: 'CoA MCC 102', lotNo: 'MC-2608', expiryDate: '2028-08-01' }],
+        keywords: ['ta duoc', 'mcc', 'cellulose', 'dap vien', '9004-34-6']
+      },
+      {
+        id: 'pant-b5', code: 'B5', badgeColor: 'bg-cyan-600', name: 'D-Panthenol 75% (Pro-Vitamin B5)', sci: 'Panthenol', vi: 'Vitamin B5 phục hồi da',
+        cas: '81-13-0', qualityGrade: 'Cosmetic Grade', standards: ['USP', 'ISO', 'GMP'], priceVnd: 750000, moq: '1 kg', trend: '+0.4%', paymentTerms: 'Net 45',
+        delivery: '2–3 Days (HCM)', supplier: 'Saigon ChemPharm Import Co., Ltd', inStockLocal: true, poolCurrent: 19, poolTarget: 25, sampleAvailable: true,
+        assay: '75.8% (HPLC)', heavyMetals: 'Total < 10 ppm', micro: 'TPC < 100 CFU/g',
+        docs: [{ name: 'COA_Panthenol75.pdf', label: 'CoA D-Panthenol 75%', lotNo: 'B5-2609', expiryDate: '2027-09-20' }],
+        keywords: ['phuc hoi', 'vitamin b5', 'panthenol', 'lam diu', '81-13-0']
+      },
+      {
+        id: 'glut-98', code: 'GL', badgeColor: 'bg-violet-600', name: 'L-Glutathione Reduced 98%', sci: 'Glutathione', vi: 'Glutathione trắng da, giải độc gan',
+        cas: '70-18-8', qualityGrade: 'Food Grade', standards: ['USP', 'GMP', 'ISO'], priceVnd: 1850000, moq: '10 g', trend: 'RFQ', paymentTerms: 'COD',
+        delivery: '5–7 Days (Import)', supplier: 'VietBio Ingredients JSC', inStockLocal: false, poolCurrent: 8, poolTarget: 25, sampleAvailable: true,
+        assay: '98.5% (HPLC)', heavyMetals: 'Pb < 1 ppm | As < 0.5 ppm', micro: 'TPC < 100 CFU/g',
+        docs: [{ name: 'COA_Glutathione_98.pdf', label: 'CoA L-Glutathione 98%', lotNo: 'GL-2610', expiryDate: '2027-10-30' }],
+        keywords: ['trang da', 'giai doc gan', 'glutathione', '70-18-8']
+      },
+      {
+        id: 'lavender-eo', code: 'EO', badgeColor: 'bg-fuchsia-600', name: 'Lavender Essential Oil', sci: 'Lavandula angustifolia Oil', vi: 'Tinh dầu Oải Hương thiên nhiên',
+        cas: '8000-28-0', qualityGrade: 'Cosmetic Grade', standards: ['ISO', 'GMP'], priceVnd: 1576000, moq: '100 ml', trend: 'NEW', paymentTerms: 'Net 30',
+        delivery: '2–3 Days (HCM)', supplier: 'Mekong BioExtract Ltd', inStockLocal: true, poolCurrent: 0, poolTarget: 25, sampleAvailable: true,
+        assay: 'Linalool 32.4% | Linalyl Acetate 38.1%', heavyMetals: 'Pass (GC-MS)', micro: 'Pass',
+        docs: [{ name: 'COA_Lavender_EO.pdf', label: 'CoA & GC-MS Tinh dầu Oải Hương', lotNo: 'EO-2611', expiryDate: '2027-11-15' }],
+        keywords: ['tinh dau', 'oai huong', 'huong lieu', 'lavender', '100ml', '8000-28-0']
+      },
+      {
+        id: 'sugar-re', code: 'DU', badgeColor: 'bg-stone-600', name: 'Refined Sugar (Đường RE)', sci: 'Sucrose', vi: 'Đường tinh luyện RE Biên Hòa (Thực phẩm / Dược)',
+        cas: '57-50-1', qualityGrade: 'Food Grade', standards: ['ISO', 'GMP'], priceVnd: 24000, moq: '100 kg', trend: '+0.2%', paymentTerms: 'Net 30',
+        delivery: '1–2 Days (HCM / HN)', supplier: 'Công ty CP Green Advanced Solutions', inStockLocal: true, poolCurrent: 0, poolTarget: 100, sampleAvailable: false,
+        assay: 'Pol ≥ 99.8% | Độ ẩm ≤ 0.05%', heavyMetals: 'Pass (QCVN 8-2)', micro: 'Pass',
+        docs: [{ name: 'COA_DuongRE.pdf', label: 'CoA Đường tinh luyện RE', lotNo: 'RE-2612', expiryDate: '2028-12-01' }],
+        keywords: ['duong', 'sucrose', 'duong tinh luyen', '100kg', '57-50-1']
+      }
+    ];
+
+    const DEFAULT_PO_ORDERS = [
+      { poCode: 'PO-2026-845', buyerCompany: 'Công ty CP TPCN Việt Pharma', name: 'Nano Curcumin 20%', cas: '458-37-7', supplier: 'Apollo Ingredients (India)', qtyKg: '5 kg', stageIdx: 1, eta: 'Đang soạn hợp đồng nguyên tắc', note: 'Xuất VAT', cancelReason: '', logs: [{ by: 'Buyer', action: 'Đã yêu cầu mua', at: '2026-12-27 09:15' }, { by: 'Supplier', action: 'Đang làm hợp đồng', at: '2026-12-28 14:20' }] },
+      { poCode: 'PO-2026-812', buyerCompany: 'Nhà máy Mỹ phẩm Lotus Lab', name: 'Sodium Hyaluronate (HA)', cas: '9067-32-7', supplier: 'VietBio Ingredients JSC', qtyKg: '2 kg', stageIdx: 2, eta: 'Đang vận chuyển — dự kiến 02/01/2027', note: 'Kèm CoA lô mới', cancelReason: '', logs: [{ by: 'Buyer', action: 'Đã yêu cầu mua', at: '2026-12-24 10:00' }, { by: 'Supplier', action: 'Đang vận chuyển', at: '2026-12-28 08:45' }] },
+      { poCode: 'PO-2026-790', buyerCompany: 'Nhà máy Dược Mỹ phẩm An Khang', name: 'Yeast Extract PC605L', cas: '8013-01-2', supplier: 'Công ty CP Green Advanced Solutions', qtyKg: '20 kg', stageIdx: 3, eta: 'Hoàn thành ngày 26/12/2026', note: 'Đã kiểm nhập QC', cancelReason: '', receivedDate: '2026-12-26', logs: [{ by: 'Buyer', action: 'Xác nhận đã nhận hàng', at: '2026-12-26 16:30' }] }
+    ];
+
+    const DEFAULT_POOLS = [
+      { poolCode: 'POOL-851', buyerCompany: 'Nhà máy Dược Mỹ phẩm An Khang', name: 'Niacinamide (Vitamin B3)', cas: '98-92-0', supplier: 'Saigon ChemPharm Import Co., Ltd', qtyKg: '3 kg', poolProgress: '22/25 kg', stageIdx: 0, note: 'Gom lô cùng nhà máy Q.7', logs: [{ by: 'Buyer', action: 'Tham gia Pool (Đang gom)', at: '2026-12-28 11:00' }] }
+    ];
+
+    const DEFAULT_RFQS = [
+      { id: 'RFQ-104', name: 'Bakuchiol 99% (Natural Retinol)', cas: '10309-37-2', grade: 'Cosmetic Grade', qtyKg: 5, deadline: '2027-01-10', quotesCount: 2, status: 'Đang nhận báo giá' }
+    ];
+
+    const DEFAULT_SAMPLES = [
+      { id: 'SMP-204', buyerCompany: 'Nhà máy Dược Mỹ phẩm An Khang', supplier: 'Saigon ChemPharm Import Co., Ltd', name: 'Nano Curcumin 20%', recipient: 'Nguyễn Lan Hương (R&D)', phone: '0908 112 233', address: 'Lô B4, KCN Tân Bình, TP. HCM', note: 'Xin mẫu 50g kèm CoA lô mới', stageIdx: 1, cancelReason: '', date: '28/12/2026' }
+    ];
+
+    // STATE WITH LOCALSTORAGE PERSISTENCE
+    let USERS_DB = [], PRODUCTS = [], BUYER_ORDERS = [], BUYER_POOLS = [], BUYER_RFQS = [], SAMPLE_REQUESTS = [];
+    let supplierStep = 1, supDashGradeFilter = 'ALL', currentUser = null, selectedAuthRole = 'buyer';
+    let pendingSample = { name: '', supplier: '', email: 'sales@biosource.vn', cas: '—' }, pendingPurchase = {}, pendingPool = {}, rfqCoaFiles = {};
+    let pendingCancel = null;
+
+    function nowStamp() {
+      const d = new Date();
+      return d.toISOString().slice(0, 16).replace('T', ' ');
+    }
+    function isGuest() { return !currentUser; }
+    function isBuyerRole() { return !!(currentUser && currentUser.role === 'buyer'); }
+    function isVerifiedBuyer() { return !!(isBuyerRole() && currentUser.kybStatus === 'verified'); }
+    function isSupplierRole() { return !!(currentUser && currentUser.role === 'supplier'); }
+    function normalizeText(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+    function calcMedian(arr) {
+      if (!arr.length) return null;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 !== 0 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+    }
+    function findSupplierForProductName(productName) {
+      const cleanName = String(productName || '').split(' — ')[0].trim().toLowerCase();
+      const p = PRODUCTS.find(x => x.name.toLowerCase() === cleanName);
+      if (p) return { supplier: p.supplier, cas: p.cas || '—' };
+      return { supplier: 'Công ty CP Dược Phúc Thái', cas: '—' };
+    }
+    function isOwnProduct(p) {
+      if (!isSupplierRole()) return false;
+      const co = currentUser.company;
+      if (p.supplier === co) return true;
+      if (Array.isArray(p.competingOffers) && p.competingOffers.some(o => o.supplier === co)) return true;
+      return false;
+    }
+    function getMyOffer(p) {
+      if (!isSupplierRole() || !Array.isArray(p.competingOffers)) return null;
+      return p.competingOffers.find(o => o.supplier === currentUser.company) || null;
+    }
+    function getScopedSupplierProducts() {
+      if (!isSupplierRole()) return PRODUCTS;
+      return PRODUCTS.filter(p => isOwnProduct(p));
+    }
+    function quickFillLogin(email) {
+      document.getElementById('loginEmail').value = email;
+      document.getElementById('loginPass').value = '123456';
+    }
+    function syncSupplierCardButtons() {
+      const seller = isSupplierRole();
+      document.querySelectorAll('.buyer-action-btn').forEach(btn => btn.classList.toggle('hidden', seller));
+      document.querySelectorAll('.seller-manage-btn').forEach(btn => btn.classList.toggle('hidden', !seller));
+    }
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+    function formatVnd(vnd) { return Math.round(vnd).toLocaleString('vi-VN') + ' ₫'; }
+    function daysUntil(dateStr) {
+      if (!dateStr) return 999;
+      return Math.ceil((new Date(dateStr) - new Date()) / 86400000);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ USERS_DB, PRODUCTS, BUYER_ORDERS, BUYER_POOLS, BUYER_RFQS, SAMPLE_REQUESTS, currentUserEmail: currentUser ? currentUser.email : null }));
+      } catch (e) {}
+    }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          USERS_DB = parsed.USERS_DB || structuredClone(DEFAULT_USERS);
+          PRODUCTS = parsed.PRODUCTS || structuredClone(DEFAULT_PRODUCTS);
+          BUYER_ORDERS = parsed.BUYER_ORDERS || structuredClone(DEFAULT_PO_ORDERS);
+          BUYER_POOLS = parsed.BUYER_POOLS || structuredClone(DEFAULT_POOLS);
+          BUYER_RFQS = parsed.BUYER_RFQS || structuredClone(DEFAULT_RFQS);
+          SAMPLE_REQUESTS = parsed.SAMPLE_REQUESTS || structuredClone(DEFAULT_SAMPLES);
+          USERS_DB = USERS_DB.map(u => {
+            if (u.role === 'buyer' && !u.kybStatus) {
+              return { ...u, kybStatus: u.email === 'buyer@ankhang.vn' ? 'verified' : 'pending' };
+            }
+            return u;
+          });
+          currentUser = parsed.currentUserEmail ? (USERS_DB.find(u => u.email === parsed.currentUserEmail) || null) : null;
+          return;
+        }
+      } catch (e) {}
+      USERS_DB = structuredClone(DEFAULT_USERS);
+      PRODUCTS = structuredClone(DEFAULT_PRODUCTS);
+      BUYER_ORDERS = structuredClone(DEFAULT_PO_ORDERS);
+      BUYER_POOLS = structuredClone(DEFAULT_POOLS);
+      BUYER_RFQS = structuredClone(DEFAULT_RFQS);
+      SAMPLE_REQUESTS = structuredClone(DEFAULT_SAMPLES);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerText = msg; el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+    function closeModal(id) { document.getElementById(id)?.classList.add('hidden'); }
+
+    // GLOBAL EVENT DELEGATION FOR DATA-ACTION (AVOIDS INLINE STRING ONCLICK)
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.dataset && e.target.dataset.backdrop === 'true') {
+        if (e.target.id === 'cancelReasonModal') cancelReasonAbort();
+        else e.target.classList.add('hidden');
+        return;
+      }
+
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const prodId = btn.dataset.id || '';
+      const offerIdx = btn.dataset.offerIdx !== undefined ? parseInt(btn.dataset.offerIdx, 10) : null;
+      const docIdx = btn.dataset.docIdx !== undefined ? parseInt(btn.dataset.docIdx, 10) : null;
+
+      if (action === 'open-detail') {
+        openDetailModal(prodId);
+      } else if (action === 'open-edit') {
+        openEditProductModal(prodId);
+      } else if (action === 'open-pool') {
+        if (btn.dataset.closeDetail === '1') closeModal('detailModal');
+        openPoolModal(prodId);
+      } else if (action === 'open-supplier') {
+        const p = PRODUCTS.find(x => x.id === prodId);
+        if (!p) return;
+        let supName = p.supplier;
+        if (offerIdx !== null && p.competingOffers?.[offerIdx]) supName = p.competingOffers[offerIdx].supplier;
+        openSupplierProfile(supName);
+      } else if (action === 'request-sample') {
+        const p = PRODUCTS.find(x => x.id === prodId);
+        if (!p) return;
+        if (btn.dataset.closeDetail === '1') closeModal('detailModal');
+        let supName = p.supplier;
+        if (offerIdx !== null && p.competingOffers?.[offerIdx]) supName = p.competingOffers[offerIdx].supplier;
+        requestSample(p.name, supName, p.cas);
+      } else if (action === 'open-purchase') {
+        const p = PRODUCTS.find(x => x.id === prodId);
+        if (!p) return;
+        if (btn.dataset.closeDetail === '1') closeModal('detailModal');
+        let supName = p.supplier, moq = p.moq || '1 kg';
+        if (offerIdx !== null && p.competingOffers?.[offerIdx]) {
+          supName = p.competingOffers[offerIdx].supplier;
+          moq = p.competingOffers[offerIdx].moq || moq;
+        }
+        openPurchaseModal(p.name, supName, moq, p.cas);
+      } else if (action === 'open-pdf') {
+        const p = PRODUCTS.find(x => x.id === prodId);
+        if (!p) return;
+        const offer = offerIdx !== null ? p.competingOffers?.[offerIdx] : null;
+        if (offer && docIdx !== null && offer.docs?.[docIdx]) {
+          openPdfPreview(offer.docs[docIdx].label, offer.docs[docIdx].name, p.id, offer.supplier);
+        } else if (offer) {
+          openPdfPreview(offer.docLabel || `CoA ${offer.supplier}`, offer.docName || 'CoA.pdf', p.id, offer.supplier);
+        } else if (docIdx !== null && p.docs?.[docIdx]) {
+          openPdfPreview(p.docs[docIdx].label, p.docs[docIdx].name, p.id, p.supplier);
+        }
+      } else if (action === 'remove-chip') {
+        const kind = btn.dataset.chipKind;
+        const val = btn.dataset.chipVal;
+        if (kind === 'search') {
+          document.getElementById('searchInput').value = '';
+          document.getElementById('aiNotice').classList.add('hidden');
+        } else if (kind === 'grade') {
+          document.querySelectorAll('.filter-grade').forEach(el => { if (el.value === val) el.checked = false; });
+        } else if (kind === 'std') {
+          document.querySelectorAll('.filter-std').forEach(el => { if (el.value === val) el.checked = false; });
+        } else if (kind === 'pay') {
+          document.querySelectorAll('.filter-pay').forEach(el => { if (el.value === val) el.checked = false; });
+        } else if (kind === 'stock') {
+          document.getElementById('filterStockOrigin').value = 'ALL';
+        } else if (kind === 'poolOpen') {
+          document.getElementById('filterPoolOpen').checked = false;
+        } else if (kind === 'sample') {
+          document.getElementById('filterSample').checked = false;
+        }
+        applyFilters();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const cancelModal = document.getElementById('cancelReasonModal');
+        if (cancelModal && !cancelModal.classList.contains('hidden')) {
+          cancelReasonAbort();
+          return;
+        }
+        document.querySelectorAll('[data-backdrop="true"]').forEach(m => m.classList.add('hidden'));
+      }
+    });
+
+    function getGradeBadgeHtml(g) {
+      const map = {
+        'Pharma Grade': 'bg-blue-50 text-blue-700 border-blue-200',
+        'Food Grade': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Cosmetic Grade': 'bg-purple-50 text-purple-700 border-purple-200'
+      };
+      return `<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${map[g] || 'bg-slate-100 text-slate-700 border-slate-200'}">${escapeHtml(g)}</span>`;
+    }
+
+    function renderActiveFilterChips() {
+      const container = document.getElementById('activeFilterChips');
+      if (!container) return;
+      const chips = [];
+      const q = document.getElementById('searchInput').value.trim();
+      if (q) chips.push({ kind: 'search', val: q, label: `Tìm: "${q}"` });
+      document.querySelectorAll('.filter-grade:checked').forEach(el => chips.push({ kind: 'grade', val: el.value, label: el.value }));
+      document.querySelectorAll('.filter-std:checked').forEach(el => chips.push({ kind: 'std', val: el.value, label: `TC: ${el.value}` }));
+      document.querySelectorAll('.filter-pay:checked').forEach(el => chips.push({ kind: 'pay', val: el.value, label: el.value }));
+      const stockOrigin = document.getElementById('filterStockOrigin').value;
+      if (stockOrigin === 'LOCAL') chips.push({ kind: 'stock', val: 'LOCAL', label: 'Sẵn kho VN' });
+      if (stockOrigin === 'IMPORT') chips.push({ kind: 'stock', val: 'IMPORT', label: 'Đặt nhập (Order)' });
+      if (document.getElementById('filterPoolOpen').checked) chips.push({ kind: 'poolOpen', val: '1', label: 'Pool đang mở' });
+      if (document.getElementById('filterSample').checked) chips.push({ kind: 'sample', val: '1', label: 'Có mẫu thử' });
+
+      if (!chips.length) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      container.classList.remove('hidden');
+      container.innerHTML = `<span class="text-slate-500 font-semibold mr-1">Đang lọc:</span>` +
+        chips.map(c => `<button type="button" data-action="remove-chip" data-chip-kind="${escapeHtml(c.kind)}" data-chip-val="${escapeHtml(c.val)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 font-semibold transition">${escapeHtml(c.label)} <span class="text-sky-500 font-bold">×</span></button>`).join('') +
+        `<button type="button" onclick="resetFilters()" class="ml-1 text-rose-600 hover:underline font-bold">Xóa tất cả</button>`;
+    }
+
+    function renderProducts(list) {
+      document.getElementById('itemCount').innerText = `${list.length} items`;
+      if (!list.length) {
+        document.getElementById('productGrid').innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">Không tìm thấy nguyên liệu phù hợp với bộ lọc hiện tại. <button type="button" onclick="resetFilters()" class="text-sky-600 font-bold hover:underline">Đặt lại bộ lọc</button></div>`;
+        return;
+      }
+      document.getElementById('productGrid').innerHTML = list.map(p => {
+        const pct = Math.min(100, Math.round((p.poolCurrent / p.poolTarget) * 100));
+        const left = Math.max(0, p.poolTarget - p.poolCurrent);
+        const hasMulti = p.competingOffers && p.competingOffers.length > 1;
+        const own = isOwnProduct(p);
+        const myOffer = getMyOffer(p);
+        let priceBlock = '';
+        if (isGuest()) {
+          priceBlock = ``;
+        } else if (isBuyerRole() && !isVerifiedBuyer()) {
+          priceBlock = `<div class="text-sm font-bold text-amber-700 flex items-center gap-1.5">🔒 ${currentUser.kybStatus === 'flagged' ? 'Tài khoản bị gắn cờ (Flagged)' : 'Chờ xác minh KYB (Pending)'}</div>
+                        <div class="text-[10px] text-slate-500">Hoàn tất KYB để mở khóa giá & so sánh NCC</div>`;
+        } else if (isSupplierRole()) {
+          if (own && myOffer) {
+            priceBlock = `<div class="text-base font-extrabold text-sky-700">${myOffer.priceVnd ? formatVnd(myOffer.priceVnd) : 'Liên hệ'} <span class="text-[10px] font-semibold text-slate-500">/ kg</span></div>`;
+          } else if (own && p.priceVnd !== null) {
+            priceBlock = `<div class="text-base font-extrabold text-sky-700">${formatVnd(p.priceVnd)} <span class="text-[10px] font-semibold text-slate-500">/ kg</span></div>`;
+          } else {
+            priceBlock = `<div class="text-sm font-bold text-slate-500 flex items-center gap-1.5">🔒 Ẩn giá đối thủ</div>
+                          <div class="text-[10px] text-slate-400">Chỉ xem giá của bạn & benchmark ẩn danh</div>`;
+          }
+        } else if (hasMulti) {
+          const prices = p.competingOffers.map(o => o.priceVnd).filter(x => x !== null && x > 0);
+          const minP = Math.min(...prices), maxP = Math.max(...prices);
+          priceBlock = `<div class="text-base font-extrabold text-slate-900">Từ ${formatVnd(minP)} – ${formatVnd(maxP)} <span class="text-xs font-normal text-slate-500">/ kg</span></div>`;
+        } else if (p.priceVnd !== null) {
+          priceBlock = `<div class="text-lg font-extrabold text-slate-900">${formatVnd(p.priceVnd)} <span class="text-xs font-normal text-slate-500">/ kg</span></div>`;
+        } else {
+          priceBlock = `<div class="text-base font-extrabold text-amber-600">Liên hệ báo giá</div>
+                        <div class="text-[11px] text-slate-400">Giá cập nhật theo lô nhập</div>`;
+        }
+
+        const supplierHtml = hasMulti
+          ? `<button type="button" data-action="open-detail" data-id="${escapeHtml(p.id)}" class="font-bold text-amber-700 hover:underline text-right">${p.competingOffers.length} nhà cung cấp (So sánh →)</button>`
+          : `<button type="button" data-action="open-supplier" data-id="${escapeHtml(p.id)}" class="font-semibold text-sky-700 hover:underline truncate max-w-[190px] text-right">${escapeHtml(p.supplier)}</button>`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="flex items-start gap-3">
+                <div class="w-12 h-12 rounded-xl ${p.badgeColor} text-white flex flex-col items-center justify-center shrink-0 leading-none">
+                  <span class="font-extrabold text-sm">${escapeHtml(p.code)}</span>
+                  <span class="text-[8px] opacity-80 mt-0.5">${p.inStockLocal ? 'LOCAL' : 'IMP'}</span>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="font-bold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</h3>
+                  <div class="text-[11px] italic text-slate-500 truncate">${escapeHtml(p.sci)}</div>
+                  <div class="text-[11px] text-slate-600 truncate">${escapeHtml(p.vi)}</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                ${p.inStockLocal
+                  ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">● Sẵn kho VN</span>`
+                  : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">● Đặt nhập (Order)</span>`}
+                ${getGradeBadgeHtml(p.qualityGrade)}
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-mono">CAS: ${escapeHtml(p.cas)}</span>
+                ${hasMulti ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">${p.competingOffers.length} NCC</span>` : ''}
+                <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 text-[10px] font-bold">${(p.docs || []).length} Docs</span>
+              </div>
+              <div class="mt-3 pt-3 border-t border-slate-100 flex items-start justify-between gap-2">
+                <div class="min-w-0">${priceBlock}</div>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold shrink-0">${escapeHtml(p.trend)}</span>
+              </div>
+              <div class="mt-3 space-y-1 text-[11px]">
+                <div class="flex justify-between"><span class="text-slate-500">MOQ (Mua tối thiểu):</span><span class="font-bold text-slate-900">${escapeHtml(p.moq || '1 kg')}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Delivery:</span><span class="font-semibold text-slate-800">${escapeHtml(p.delivery)}</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Payment:</span><span class="font-bold text-sky-700">${escapeHtml(p.paymentTerms)}</span></div>
+                <div class="flex justify-between items-center gap-2"><span class="text-slate-500">Supplier:</span>${supplierHtml}</div>
+              </div>
+              ${!p.inStockLocal ? `
+              <div class="mt-3">
+                <div class="flex justify-between text-[10px] font-bold mb-1">
+                  <span class="text-amber-700">Pool: ${p.poolCurrent}/${p.poolTarget} kg (${pct}%)</span>
+                  <span class="text-slate-500">${left} kg left</span>
+                </div>
+                <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-amber-400 to-orange-500 rounded-full" style="width:${pct}%"></div>
+                </div>
+              </div>` : ''}
+            </div>
+            <div class="mt-4 space-y-2">
+              ${isGuest() ? `
+                <button type="button" onclick="openAuthModal(); showToast('Vui lòng đăng nhập để xem hồ sơ CoA & so sánh giá B2B!');" class="w-full py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700">🔒 Xem CoA & So sánh NCC</button>
+                <button type="button" onclick="openAuthModal()" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Đăng nhập để Mua / Xin mẫu</button>
+              ` : isSupplierRole() ? `
+                <button type="button" data-action="open-detail" data-id="${escapeHtml(p.id)}" class="w-full py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800">
+                  ${hasMulti ? `Xem báo giá & Benchmark` : `Xem chi tiết & CoA (${(p.docs || []).length} Docs)`}
+                </button>
+                ${own ? `
+                  <button type="button" data-action="open-edit" data-id="${escapeHtml(p.id)}" class="w-full py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">✏️ Sửa giá / CoA của tôi</button>
+                ` : `
+                  <button type="button" disabled class="w-full py-2 rounded-lg bg-slate-100 border border-slate-200 text-slate-400 font-bold text-xs cursor-not-allowed">Chỉ xem (NCC khác)</button>
+                `}
+              ` : `
+                <button type="button" data-action="open-detail" data-id="${escapeHtml(p.id)}" class="w-full py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-800">
+                  ${hasMulti ? `Compare ${p.competingOffers.length} Suppliers & CoA` : `View CoA & Specs (${(p.docs || []).length} Docs)`}
+                </button>
+                ${!p.inStockLocal ? `
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-action="open-pool" data-id="${escapeHtml(p.id)}" class="py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-xs">Join Pool</button>
+                  <button type="button" data-action="request-sample" data-id="${escapeHtml(p.id)}" class="py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">Request Sample</button>
+                </div>
+                <button type="button" data-action="open-purchase" data-id="${escapeHtml(p.id)}" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Yêu cầu mua nguyên liệu</button>` : `
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-action="open-purchase" data-id="${escapeHtml(p.id)}" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">Yêu cầu mua</button>
+                  <button type="button" data-action="request-sample" data-id="${escapeHtml(p.id)}" class="py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs">Request Sample</button>
+                </div>`}
+              `}
+            </div>
+          </div>`;
+      }).join('');
+      syncSupplierCardButtons();
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const grades = Array.from(document.querySelectorAll('.filter-grade:checked')).map(x => x.value);
+      const stds = Array.from(document.querySelectorAll('.filter-std:checked')).map(x => x.value);
+      const pays = Array.from(document.querySelectorAll('.filter-pay:checked')).map(x => x.value);
+      const stockOrigin = document.getElementById('filterStockOrigin').value;
+      const poolOpen = document.getElementById('filterPoolOpen').checked;
+      const sampleOnly = document.getElementById('filterSample').checked;
+      const sort = document.getElementById('sortSelect').value;
+
+      const scopeVal = isSupplierRole() ? 'MINE' : 'ALL';
+      let res = PRODUCTS.filter(p => {
+        if (scopeVal === 'MINE' && !isOwnProduct(p)) return false;
+        if (grades.length && !grades.includes(p.qualityGrade)) return false;
+        if (stds.length && !stds.some(s => p.standards.includes(s))) return false;
+        if (pays.length && !pays.includes(p.paymentTerms)) return false;
+        if (stockOrigin === 'LOCAL' && !p.inStockLocal) return false;
+        if (stockOrigin === 'IMPORT' && p.inStockLocal) return false;
+        if (poolOpen && (p.inStockLocal || p.poolCurrent >= p.poolTarget)) return false;
+        if (sampleOnly && !p.sampleAvailable) return false;
+        if (q) {
+          const hay = `${p.name} ${p.sci} ${p.vi} ${p.cas} ${p.supplier} ${(p.keywords || []).join(' ')} ${p.qualityGrade}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const contactCount = res.filter(x => x.priceVnd === null).length;
+      const badge = document.getElementById('hiddenReasonBadge');
+      if (sort === 'priceAsc') {
+        res.sort((a, b) => (a.priceVnd ?? Number.MAX_SAFE_INTEGER) - (b.priceVnd ?? Number.MAX_SAFE_INTEGER));
+        badge.innerText = contactCount ? `${contactCount} mã "Liên hệ" xếp cuối` : '';
+        badge.classList.toggle('hidden', !contactCount);
+      } else if (sort === 'priceDesc') {
+        res.sort((a, b) => (b.priceVnd ?? -1) - (a.priceVnd ?? -1));
+        badge.innerText = contactCount ? `${contactCount} mã "Liên hệ" xếp cuối` : '';
+        badge.classList.toggle('hidden', !contactCount);
+      } else if (sort === 'poolClose') {
+        res.sort((a, b) => (b.poolCurrent / b.poolTarget) - (a.poolCurrent / a.poolTarget));
+        badge.classList.add('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      renderActiveFilterChips();
+      renderProducts(res);
+    }
+
+    function runAiSearch() {
+      const q = document.getElementById('searchInput').value.trim();
+      applyFilters();
+      const notice = document.getElementById('aiNotice');
+      if (q) {
+        document.getElementById('aiNoticeText').innerText = `AI Semantic Match: Hiển thị kết quả phù hợp nhất cho "${q}".`;
+        notice.classList.remove('hidden');
+      } else {
+        notice.classList.add('hidden');
+      }
+    }
+    function clearSearch() { document.getElementById('searchInput').value = ''; document.getElementById('aiNotice').classList.add('hidden'); applyFilters(); }
+    function resetFilters() {
+      document.querySelectorAll('.filter-grade, .filter-std, .filter-pay, #filterPoolOpen, #filterSample').forEach(el => el.checked = false);
+      document.getElementById('filterStockOrigin').value = 'ALL';
+      clearSearch();
+    }
+
+    function openDetailModal(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      const allOffers = p.competingOffers && p.competingOffers.length
+        ? p.competingOffers.map((o, origIdx) => ({ ...o, _origIdx: origIdx })).sort((a, b) => (a.priceVnd ?? Number.MAX_SAFE_INTEGER) - (b.priceVnd ?? Number.MAX_SAFE_INTEGER))
+        : [{
+            supplier: p.supplier,
+            grade: p.qualityGrade,
+            paymentTerms: p.paymentTerms,
+            lotNo: p.docs?.[0]?.lotNo || '—',
+            expiryDate: p.docs?.[0]?.expiryDate || '—',
+            priceVnd: p.priceVnd,
+            moq: p.moq || '1 kg',
+            std: p.standards.join(' / '),
+            assay: p.assay,
+            delivery: p.delivery,
+            docs: p.docs || [],
+            _origIdx: null
+          }];
+
+      const canSeeAllOffers = !!(currentUser && currentUser.role === 'buyer' && currentUser.kybStatus === 'verified');
+      const isSup = isSupplierRole();
+      const validPrices = allOffers.map(o => o.priceVnd).filter(x => x !== null && x > 0);
+      const benchMin = validPrices.length ? Math.min(...validPrices) : null;
+      const benchMax = validPrices.length ? Math.max(...validPrices) : null;
+      const benchMed = calcMedian(validPrices);
+
+      const rows = canSeeAllOffers
+        ? allOffers
+        : (isSup ? allOffers.filter(o => o.supplier === currentUser.company) : []);
+
+      const titleText = canSeeAllOffers
+        ? (allOffers.length > 1 ? `So sánh ${allOffers.length} Nhà cung cấp tại Việt Nam bán ${p.name}` : `Nhà cung cấp & Hồ sơ pháp lý — ${p.name}`)
+        : (isSup ? `Báo giá của bạn & Tham chiếu thị trường ẩn danh — ${p.name}` : `Hồ sơ kỹ thuật — ${p.name}`);
+
+      document.getElementById('detailModalContent').innerHTML = `
+        <div class="bg-[#131921] text-white px-6 py-4 flex items-start justify-between">
+          <div>
+            <div class="text-[11px] font-mono text-cyan-300">CAS: ${escapeHtml(p.cas)} • ${escapeHtml(p.standards.join(' / '))}</div>
+            <h3 class="font-bold text-lg">${escapeHtml(p.name)}</h3>
+            <p class="text-xs text-slate-300">${escapeHtml(p.sci)} — ${escapeHtml(p.vi)}</p>
+          </div>
+          <button type="button" onclick="closeModal('detailModal')" class="text-slate-300 hover:text-white text-xl font-bold">✕</button>
+        </div>
+        <div class="p-6 space-y-4 text-xs">
+          <div class="flex flex-wrap gap-1.5">
+            ${p.inStockLocal
+              ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">● Sẵn kho VN</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold">● Đặt nhập (Order)</span>`}
+            ${getGradeBadgeHtml(p.qualityGrade)}
+          </div>
+          <div class="pt-1 space-y-3">
+            <h4 class="font-bold text-sm text-slate-900">${escapeHtml(titleText)}</h4>
+            ${isSup && benchMin !== null ? `
+              <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-sky-700 mb-2">Chỉ số tham khảo thị trường ẩn danh (Market Benchmark • ${allOffers.length} NCC)</div>
+                <div class="grid grid-cols-3 gap-3 text-center">
+                  <div class="p-2 rounded-lg bg-white border border-sky-100"><div class="text-[10px] text-slate-500">Thấp nhất (Min)</div><div class="font-extrabold text-emerald-700 text-sm">${formatVnd(benchMin)}</div></div>
+                  <div class="p-2 rounded-lg bg-white border border-sky-100"><div class="text-[10px] text-slate-500">Trung vị (Median)</div><div class="font-extrabold text-slate-900 text-sm">${formatVnd(benchMed)}</div></div>
+                  <div class="p-2 rounded-lg bg-white border border-sky-100"><div class="text-[10px] text-slate-500">Cao nhất (Max)</div><div class="font-extrabold text-amber-700 text-sm">${formatVnd(benchMax)}</div></div>
+                </div>
+                <div class="text-[10px] text-sky-800 mt-2">🔒 Tên & giá chi tiết của các đối thủ được ẩn hoàn toàn để bảo vệ dữ liệu thương mại.</div>
+              </div>` : ''}
+            ${!canSeeAllOffers && !isSup ? `
+              <div class="p-5 rounded-xl ${currentUser?.kybStatus === 'flagged' ? 'bg-rose-50 border-rose-200 text-rose-900' : 'bg-amber-50 border-amber-200 text-amber-950'} border text-center space-y-2">
+                <div class="text-2xl">🔒</div>
+                <div class="font-bold text-sm">${currentUser?.kybStatus === 'flagged' ? 'Tài khoản bị gắn cờ (FLAGGED) — Đã khóa bảng so sánh giá' : (currentUser ? 'Tài khoản đang chờ xác minh KYB (PENDING)' : 'Vui lòng đăng nhập tài khoản Buyer đã xác minh (KYB Verified)')}</div>
+                <p class="text-xs opacity-90 max-w-lg mx-auto">${currentUser?.kybStatus === 'flagged' ? 'Hệ thống phát hiện thông tin đăng ký trùng khớp với một Nhà cung cấp trên sàn. Vui lòng liên hệ bộ phận hỗ trợ để xác minh lại.' : 'Để bảo vệ giá thật của các Nhà cung cấp và ngăn tài khoản giả mạo dò giá, bảng so sánh giá chi tiết chỉ mở cho Buyer có trạng thái KYB: <b>verified</b>.'}</p>
+              </div>` : (rows.length ? `<div class="overflow-x-auto border border-slate-200 rounded-xl">` : `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-slate-500 font-semibold">Bạn chưa đăng báo giá cho mã nguyên liệu này.</div>`)}
+            ${(canSeeAllOffers || (isSup && rows.length)) ? `
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 text-[10px] uppercase">
+                  <tr>
+                    <th class="p-2.5">Nhà cung cấp</th>
+                    <th class="p-2.5">Grade / Công nợ</th>
+                    <th class="p-2.5">Lô / Hạn dùng</th>
+                    <th class="p-2.5">Giá (VNĐ/kg)</th>
+                    <th class="p-2.5">MOQ</th>
+                    <th class="p-2.5">Tiêu chuẩn</th>
+                    <th class="p-2.5 text-center">Hồ sơ pháp lý / CoA</th>
+                    <th class="p-2.5 text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${rows.map(o => {
+                    const diffGrade = o.grade && o.grade !== p.qualityGrade;
+                    const offerAttr = o._origIdx !== null ? `data-offer-idx="${o._origIdx}"` : '';
+                    const docBtns = o.docs && o.docs.length
+                      ? o.docs.map((d, dIdx) => {
+                          const exp = daysUntil(d.expiryDate);
+                          const expTag = exp <= 45 ? ` <span class="text-rose-600">(Sắp hết hạn)</span>` : '';
+                          return `<button type="button" data-action="open-pdf" data-id="${escapeHtml(p.id)}" ${offerAttr} data-doc-idx="${dIdx}" class="w-full px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[10px] text-left truncate max-w-[230px]" title="${escapeHtml(d.label)}">📄 ${escapeHtml(d.label)}${expTag}</button>`;
+                        }).join('')
+                      : `<button type="button" data-action="open-pdf" data-id="${escapeHtml(p.id)}" ${offerAttr} class="px-2.5 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[10px] whitespace-nowrap">📄 Xem CoA</button>`;
+                    return `
+                    <tr class="hover:bg-slate-50 ${diffGrade ? 'bg-amber-50/40' : ''}">
+                      <td class="p-2.5"><button type="button" data-action="open-supplier" data-id="${escapeHtml(p.id)}" ${offerAttr} class="font-bold text-sky-700 hover:underline text-left">${escapeHtml(o.supplier)}</button></td>
+                      <td class="p-2.5 whitespace-nowrap">${getGradeBadgeHtml(o.grade || p.qualityGrade)} ${diffGrade ? '<span class="text-[9px] text-amber-700 font-bold block">Khác grade gốc</span>' : ''}<div class="text-[10px] text-slate-600 mt-0.5">${escapeHtml(o.paymentTerms || p.paymentTerms)}</div></td>
+                      <td class="p-2.5 font-mono text-[10px] whitespace-nowrap"><div>Lô: ${escapeHtml(o.lotNo || '—')}</div><div class="text-slate-500">HSD: ${escapeHtml(o.expiryDate || '—')}</div></td>
+                      <td class="p-2.5 font-extrabold text-emerald-700 whitespace-nowrap">${o.priceVnd ? formatVnd(o.priceVnd) : 'Liên hệ'}</td>
+                      <td class="p-2.5 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(o.moq || p.moq || '1 kg')}</td>
+                      <td class="p-2.5">${escapeHtml(o.std)}</td>
+                      <td class="p-2.5"><div class="flex flex-col items-stretch gap-1">${docBtns}</div></td>
+                      <td class="p-2.5 text-right">
+                        ${isSupplierRole()
+                          ? (o.supplier === currentUser.company
+                              ? `<button type="button" onclick="closeModal('detailModal')" data-action="open-edit" data-id="${escapeHtml(p.id)}" class="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-700 text-white font-bold text-[10px] whitespace-nowrap">Cập nhật báo giá của tôi</button>`
+                              : `<span class="px-2 py-1 rounded bg-slate-100 text-slate-400 font-semibold text-[10px] whitespace-nowrap">Đối thủ (Chỉ xem)</span>`)
+                          : `<div class="flex justify-end gap-1">
+                              ${!p.inStockLocal ? `<button type="button" data-action="open-pool" data-id="${escapeHtml(p.id)}" data-close-detail="1" class="px-2 py-1 rounded bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold text-[10px] whitespace-nowrap">Pool</button>` : ''}
+                              <button type="button" data-action="open-purchase" data-id="${escapeHtml(p.id)}" ${offerAttr} data-close-detail="1" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] whitespace-nowrap">Mua</button>
+                              <button type="button" data-action="request-sample" data-id="${escapeHtml(p.id)}" ${offerAttr} data-close-detail="1" class="px-2 py-1 rounded bg-sky-600 hover:bg-sky-700 text-white font-bold text-[10px] whitespace-nowrap">Sample</button>
+                            </div>`
+                        }
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>` : ''}
+          </div>
+        </div>`;
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function openPdfPreview(label, fileName, prodId, offerSupplier = '') {
+      const p = PRODUCTS.find(x => x.id === prodId) || PRODUCTS[0];
+      const offer = (p.competingOffers || []).find(o => (o.docName === fileName || o.docLabel === label) && (!offerSupplier || o.supplier === offerSupplier));
+      const doc = (p.docs || []).find(d => d.name === fileName) || offer || {};
+      const activeSupplier = offer?.supplier || p.supplier;
+      const activeGrade = offer?.grade || p.qualityGrade;
+      const activeStd = offer?.std || p.standards.join(', ');
+      document.getElementById('pdfPreviewTitle').innerText = label;
+      document.getElementById('pdfPreviewFile').innerText = fileName;
+      document.getElementById('pdfPreviewBody').innerHTML = `
+        <div class="bg-white shadow-md border border-slate-300 rounded-lg p-8 mx-auto max-w-xl text-slate-800 space-y-4">
+          <div class="flex items-start justify-between border-b-2 border-slate-800 pb-3">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-sky-700">CERTIFICATE OF ANALYSIS / REGULATORY DOSSIER</div>
+              <div class="text-lg font-extrabold text-slate-900 mt-1">${escapeHtml(p.name)}</div>
+              <div class="text-xs text-slate-500">CAS: ${escapeHtml(p.cas)} • ${escapeHtml(p.sci)}</div>
+            </div>
+            <div class="text-right text-[10px] font-mono text-slate-500">
+              <div>Lot: ${escapeHtml(doc.lotNo || '—')}</div>
+              <div>Expiry: ${escapeHtml(doc.expiryDate || '—')}</div>
+              <div class="mt-1 inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">VERIFIED</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3 rounded border border-slate-200">
+            <div><span class="text-slate-500">Supplier:</span><div class="font-bold">${escapeHtml(activeSupplier)}</div></div>
+            <div><span class="text-slate-500">Standards:</span><div class="font-bold">${escapeHtml(activeStd)}</div></div>
+            <div><span class="text-slate-500">Quality Grade:</span><div class="font-bold">${escapeHtml(activeGrade)}</div></div>
+            <div><span class="text-slate-500">Document:</span><div class="font-bold">${escapeHtml(label)}</div></div>
+          </div>
+        </div>`;
+      document.getElementById('pdfPreviewModal').classList.remove('hidden');
+    }
+
+    function openSupplierProfile(name) {
+      const info = SUPPLIERS_DB[name] || { tax: 'Đang cập nhật', license: 'GPKD / ISO', rep: 'Phòng Kinh doanh', phone: 'Liên hệ qua sàn', email: 'sales@biosource.vn', address: 'Việt Nam' };
+      document.getElementById('supplierProfileContent').innerHTML = `
+        <div class="bg-[#131921] text-white px-5 py-4 flex items-center justify-between">
+          <div><div class="text-[10px] uppercase tracking-wider text-cyan-300 font-bold">Verified Supplier Profile</div><h3 class="font-bold text-base mt-0.5">${escapeHtml(name)}</h3></div>
+          <button type="button" onclick="closeModal('supplierProfileModal')" class="text-slate-300 hover:text-white text-lg font-bold">✕</button>
+        </div>
+        <div class="p-5 space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-[10px] text-slate-500 uppercase font-bold">Mã số thuế</div><div class="font-mono font-bold text-slate-900 mt-0.5">${escapeHtml(info.tax)}</div></div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[10px] text-emerald-700 uppercase font-bold">Giấy phép</div><div class="font-bold text-emerald-900 mt-0.5">${escapeHtml(info.license)}</div></div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+            <div><span class="text-slate-500">Sales Rep:</span> <b class="text-slate-900">${escapeHtml(info.rep)}</b></div>
+            <div><span class="text-slate-500">SĐT / Zalo:</span> <b class="text-sky-700">${escapeHtml(info.phone)}</b></div>
+            <div><span class="text-slate-500">Email:</span> <b class="text-emerald-700 font-mono">${escapeHtml(info.email)}</b></div>
+            <div><span class="text-slate-500">Địa chỉ:</span> <b class="text-slate-900">${escapeHtml(info.address)}</b></div>
+          </div>
+          <button type="button" onclick="closeModal('supplierProfileModal')" class="w-full py-2 rounded-lg bg-slate-900 text-white font-bold">Đóng</button>
+        </div>`;
+      document.getElementById('supplierProfileModal').classList.remove('hidden');
+    }
+
+    // AUTH
+    function openAuthModal() { switchAuthTab('login'); document.getElementById('authLogoutBtn').classList.toggle('hidden', !currentUser); document.getElementById('authModal').classList.remove('hidden'); }
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('authPanelLogin').classList.toggle('hidden', !isLogin);
+      document.getElementById('authPanelRegister').classList.toggle('hidden', isLogin);
+      document.getElementById('authTabLogin').className = isLogin ? 'flex-1 pb-2.5 text-xs font-bold border-b-2 border-emerald-600 text-emerald-700' : 'flex-1 pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500';
+      document.getElementById('authTabRegister').className = !isLogin ? 'flex-1 pb-2.5 text-xs font-bold border-b-2 border-indigo-600 text-indigo-700' : 'flex-1 pb-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500';
+    }
+    function setAuthRole(role) {
+      selectedAuthRole = role;
+      document.getElementById('authRoleBuyer').className = role === 'buyer' ? 'py-2 rounded-lg font-bold bg-indigo-600 text-white transition' : 'py-2 rounded-lg font-semibold text-slate-600 hover:bg-slate-200 transition';
+      document.getElementById('authRoleSupplier').className = role === 'supplier' ? 'py-2 rounded-lg font-bold bg-sky-600 text-white transition' : 'py-2 rounded-lg font-semibold text-slate-600 hover:bg-slate-200 transition';
+      document.getElementById('authCompanyLabel').innerText = role === 'buyer' ? 'Tên Nhà máy sản xuất *' : 'Tên Công ty / Nhà cung cấp *';
+    }
+    function applyUserRoleUI() {
+      const supBtn = document.getElementById('navSupplierBtn');
+      const buyBtn = document.getElementById('navBuyerBtn');
+      const authBtn = document.getElementById('navAuthBtn');
+      const scopeSel = document.getElementById('supCatalogScope');
+      if (!currentUser) {
+        supBtn.classList.add('hidden'); buyBtn.classList.add('hidden');
+        if (scopeSel) scopeSel.classList.add('hidden');
+        authBtn.innerText = 'Đăng nhập / Tạo tài khoản';
+      } else if (currentUser.role === 'buyer') {
+        buyBtn.classList.remove('hidden'); supBtn.classList.add('hidden');
+        if (scopeSel) scopeSel.classList.add('hidden');
+        const kybBadge = currentUser.kybStatus === 'verified' ? '✓' : (currentUser.kybStatus === 'flagged' ? '⚠' : '⏳');
+        authBtn.innerText = `👤 ${currentUser.name.split(' ')[0]} (Buyer ${kybBadge})`;
+      } else {
+        supBtn.classList.remove('hidden'); supBtn.innerText = 'Cổng Bán hàng (NCC)'; buyBtn.classList.add('hidden');
+        if (scopeSel) scopeSel.classList.remove('hidden');
+        authBtn.innerText = `🏢 ${currentUser.company.split(' ')[0]} (NCC)`;
+      }
+      syncSupplierCardButtons();
+    }
+    function loginAccount() {
+      const found = USERS_DB.find(u => u.email === document.getElementById('loginEmail').value.trim().toLowerCase() && u.pass === document.getElementById('loginPass').value);
+      if (!found) { showToast('Sai email hoặc mật khẩu!'); return; }
+      currentUser = found; saveState(); applyUserRoleUI(); applyFilters(); closeModal('authModal'); showToast(`Đã đăng nhập (${found.role})!`);
+    }
+    function registerAccount() {
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('regPass').value;
+      const company = document.getElementById('authCompany').value.trim();
+      const tax = (document.getElementById('authTax')?.value || '').trim();
+      const name = document.getElementById('authName').value.trim();
+      const phone = document.getElementById('authPhone').value.trim();
+      const address = document.getElementById('authAddress').value.trim();
+      if (!email || !pass || pass.length < 6 || !company || !tax || !name || !phone || !address) {
+        showToast('Vui lòng điền đầy đủ thông tin (bao gồm MST).');
+        return;
+      }
+      if (USERS_DB.some(u => u.email.toLowerCase() === email)) {
+        showToast('Email này đã được đăng ký!');
+        return;
+      }
+      let kybStatus = 'pending';
+      if (selectedAuthRole === 'buyer') {
+        const nTax = normalizeText(tax), nPhone = normalizeText(phone), nComp = normalizeText(company);
+        const supMatch = Object.entries(SUPPLIERS_DB).find(([sName, info]) =>
+          (nTax && normalizeText(info.tax) === nTax) || (nPhone && normalizeText(info.phone) === nPhone) || (nComp && normalizeText(sName) === nComp)
+        );
+        if (supMatch) kybStatus = 'flagged';
+      } else {
+        kybStatus = 'verified';
+      }
+      const newUser = { email, pass, role: selectedAuthRole, kybStatus, tax, company, name, phone, address };
+      USERS_DB.push(newUser); currentUser = newUser; saveState(); applyUserRoleUI(); applyFilters(); closeModal('authModal');
+      showToast('Tạo tài khoản thành công!');
+    }
+    function logoutUser() { currentUser = null; saveState(); applyUserRoleUI(); applyFilters(); closeModal('authModal'); showToast('Đã đăng xuất.'); }
+
+    // JOIN POOL
+    function openPoolModal(productId) {
+      if (currentUser && currentUser.role === 'supplier') { showToast('Tài khoản Supplier không thể tham gia Pool.'); return; }
+      const p = PRODUCTS.find(x => x.id === productId);
+      if (!p) return;
+      pendingPool = { productId: p.id, productName: p.name, supplier: p.supplier, cas: p.cas, poolCurrent: p.poolCurrent, poolTarget: p.poolTarget };
+      document.getElementById('poolModalTitle').innerText = `Join Pool: ${p.name}`;
+      document.getElementById('poolSupplierName').innerText = p.supplier;
+      document.getElementById('poolProgressText').innerText = `${p.poolCurrent}/${p.poolTarget} kg`;
+      document.getElementById('poolQtyKg').value = 1;
+      document.getElementById('poolModalConfirmCheck').checked = false;
+      if (currentUser && currentUser.role === 'buyer') {
+        document.getElementById('poolCompany').value = currentUser.company;
+        document.getElementById('poolPhone').value = currentUser.phone;
+        document.getElementById('poolEmail').value = currentUser.email;
+      }
+      document.getElementById('poolModal').classList.remove('hidden');
+    }
+    function confirmJoinPool() {
+      const qty = parseFloat(document.getElementById('poolQtyKg').value);
+      const phone = document.getElementById('poolPhone').value.trim();
+      const company = document.getElementById('poolCompany').value.trim();
+      const email = document.getElementById('poolEmail').value.trim();
+      const note = document.getElementById('poolNote').value.trim();
+      if (!qty || qty <= 0 || !phone || !company || !email) { showToast('Vui lòng nhập đầy đủ thông tin bắt buộc!'); return; }
+      if (!document.getElementById('poolModalConfirmCheck').checked) { showToast('Vui lòng tích xác nhận giữ chỗ Pool!'); return; }
+      const p = PRODUCTS.find(x => x.id === pendingPool.productId);
+      if (p) p.poolCurrent = Math.min(p.poolTarget, p.poolCurrent + qty);
+      BUYER_POOLS.unshift({
+        poolCode: 'POOL-' + Math.floor(200 + Math.random() * 700),
+        buyerCompany: company, name: pendingPool.productName, cas: pendingPool.cas,
+        supplier: pendingPool.supplier, qtyKg: `${qty} kg`,
+        poolProgress: p ? `${p.poolCurrent}/${p.poolTarget} kg` : `${qty}/25 kg`,
+        stageIdx: p && p.poolCurrent >= p.poolTarget ? 1 : 0, note,
+        logs: [{ by: 'Buyer', action: `Tham gia Pool ${qty} kg`, at: nowStamp() }]
+      });
+      saveState(); closeModal('poolModal'); document.getElementById('poolNote').value = ''; applyFilters();
+      showToast(`Đã Join Pool ${qty} kg "${pendingPool.productName}"!`);
+    }
+
+    // SAMPLE REQUEST + EMAIL DRAFT
+    function requestSample(name, supplier = '', cas = '') {
+      if (isSupplierRole()) { showToast('Tài khoản Nhà cung cấp (NCC) không có chức năng xin mẫu thử.'); return; }
+      const fallback = findSupplierForProductName(name);
+      const activeSupplier = supplier || fallback.supplier;
+      const info = SUPPLIERS_DB[activeSupplier] || {};
+      pendingSample = {
+        name,
+        supplier: activeSupplier,
+        email: info.email || 'sales@biosource.vn',
+        cas: cas || fallback.cas || '—'
+      };
+      document.getElementById('sampleModalTitle').innerText = `Xin mẫu thử: ${name}`;
+      document.getElementById('sampleSupplierName').innerText = activeSupplier;
+      document.getElementById('sampleSupplierEmail').innerText = pendingSample.email;
+      if (currentUser && currentUser.role === 'buyer') {
+        document.getElementById('sampleRecipient').value = `${currentUser.name} (${currentUser.company})`;
+        document.getElementById('samplePhone').value = currentUser.phone;
+        document.getElementById('sampleAddress').value = currentUser.address;
+      }
+      document.getElementById('sampleModal').classList.remove('hidden');
+    }
+    function confirmSampleRequest() {
+      const recipient = document.getElementById('sampleRecipient').value.trim();
+      const phone = document.getElementById('samplePhone').value.trim();
+      const address = document.getElementById('sampleAddress').value.trim();
+      const note = document.getElementById('sampleNote').value.trim();
+      if (!recipient || !phone || !address) { showToast('Vui lòng nhập đầy đủ Tên, SĐT và Địa chỉ nhận mẫu!'); return; }
+
+      const smpCode = 'SMP-' + Math.floor(210 + Math.random() * 780);
+      const buyerCompany = currentUser ? currentUser.company : recipient;
+      SAMPLE_REQUESTS.unshift({
+        id: smpCode,
+        buyerCompany,
+        supplier: pendingSample.supplier,
+        name: pendingSample.name,
+        recipient,
+        phone,
+        address,
+        note,
+        stageIdx: 0,
+        cancelReason: '',
+        date: nowStamp().slice(0, 10),
+        logs: [{ by: 'Buyer', action: `Tạo yêu cầu mẫu (${smpCode})`, at: nowStamp() }]
+      });
+      saveState(); closeModal('sampleModal'); document.getElementById('sampleNote').value = '';
+
+      document.getElementById('emailDraftTitle').innerText = `Mã yêu cầu mẫu: ${smpCode}`;
+      document.getElementById('emailDraftBody').innerText =
+`To: ${pendingSample.email}
+Subject: [${smpCode}] Yêu cầu gửi mẫu thử — ${pendingSample.name}
+
+Kính gửi Bộ phận Kinh doanh ${pendingSample.supplier},
+
+Đơn vị yêu cầu: ${recipient}
+Nguyên liệu: ${pendingSample.name} (CAS: ${pendingSample.cas})
+SĐT liên hệ: ${phone}
+Địa chỉ nhận mẫu: ${address}
+Ghi chú: ${note || 'Không có'}
+
+Kính mong Quý công ty xác nhận và gửi mẫu thử kèm CoA lô mới nhất giúp chúng tôi.
+Trân trọng,`;
+      document.getElementById('emailDraftModal').classList.remove('hidden');
+    }
+
+    // PURCHASE REQUEST + EMAIL DRAFT
+    function openPurchaseModal(productName, supplier, moq, cas = '—') {
+      if (isSupplierRole()) { showToast('Tài khoản Nhà cung cấp (NCC) không có chức năng mua hàng.'); return; }
+      const info = SUPPLIERS_DB[supplier] || {};
+      pendingPurchase = { productName, supplier, email: info.email || 'sales@biosource.vn', cas };
+      document.getElementById('purchaseModalTitle').innerText = `Mua: ${productName}`;
+      document.getElementById('purchaseSupplierName').innerText = supplier;
+      document.getElementById('purchaseSupplierEmail').innerText = pendingPurchase.email;
+      document.getElementById('purchaseQty').value = moq || '1 kg';
+      if (currentUser && currentUser.role === 'buyer') {
+        document.getElementById('purchaseCompany').value = currentUser.company;
+        document.getElementById('purchasePhone').value = currentUser.phone;
+        document.getElementById('purchaseBuyerEmail').value = currentUser.email;
+      }
+      document.getElementById('purchaseModal').classList.remove('hidden');
+    }
+    function confirmPurchaseRequest() {
+      const qty = document.getElementById('purchaseQty').value.trim();
+      const phone = document.getElementById('purchasePhone').value.trim();
+      const company = document.getElementById('purchaseCompany').value.trim();
+      const buyerEmail = document.getElementById('purchaseBuyerEmail').value.trim();
+      const note = document.getElementById('purchaseNote').value.trim();
+      if (!qty || !phone || !company || !buyerEmail) { showToast('Vui lòng điền đầy đủ thông tin bắt buộc!'); return; }
+
+      const reqCode = 'REQ-' + Math.floor(1000 + Math.random() * 8999);
+      BUYER_ORDERS.unshift({
+        poCode: reqCode, buyerCompany: company, name: pendingPurchase.productName, cas: pendingPurchase.cas,
+        supplier: pendingPurchase.supplier, qtyKg: qty, stageIdx: 0, eta: 'Đã gửi email Sales (Chờ làm hợp đồng)', note, cancelReason: '',
+        logs: [{ by: 'Buyer', action: `Tạo yêu cầu mua (${reqCode})`, at: nowStamp() }]
+      });
+      saveState(); closeModal('purchaseModal'); document.getElementById('purchaseNote').value = '';
+
+      document.getElementById('emailDraftTitle').innerText = `Mã yêu cầu: ${reqCode}`;
+      document.getElementById('emailDraftBody').innerText =
+`To: ${pendingPurchase.email}
+Subject: [${reqCode}] Yêu cầu mua & làm hợp đồng — ${pendingPurchase.productName}
+
+Kính gửi Bộ phận Kinh doanh ${pendingPurchase.supplier},
+
+Đơn vị mua: ${company}
+Nguyên liệu: ${pendingPurchase.productName} (CAS: ${pendingPurchase.cas})
+Số lượng dự kiến: ${qty}
+Email nhận báo giá & HĐ: ${buyerEmail}
+SĐT / Zalo: ${phone}
+Ghi chú hợp đồng: ${note || 'Không có'}
+
+Trân trọng,`;
+      document.getElementById('emailDraftModal').classList.remove('hidden');
+    }
+    function copyEmailDraft() {
+      const text = document.getElementById('emailDraftBody').innerText || '';
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Đã copy toàn bộ nội dung email!'))
+          .catch(() => fallbackCopyText(text));
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+    function fallbackCopyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Đã copy toàn bộ nội dung email!');
+      } catch (e) {
+        showToast('Không thể copy tự động, vui lòng bôi đen & nhấn Ctrl+C.');
+      }
+      document.body.removeChild(ta);
+    }
+    function sendEmailDraft() {
+      const text = document.getElementById('emailDraftBody').innerText || '';
+      const lines = text.split('\n');
+      let to = '', subject = '', bodyStart = 0;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (line.startsWith('To:')) { to = line.replace('To:', '').trim(); bodyStart = i + 1; }
+        else if (line.startsWith('Subject:')) { subject = line.replace('Subject:', '').trim(); bodyStart = i + 1; }
+        else if (line.trim() === '' && bodyStart === i) { bodyStart = i + 1; break; }
+      }
+      const body = lines.slice(bodyStart).join('\n').trim();
+      window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      showToast('Đang mở ứng dụng email để gửi...');
+    }
+
+    // CANCEL / REJECT MODAL LOGIC
+    function openCancelReasonModal(payload) {
+      pendingCancel = payload;
+      document.getElementById('cancelModalTag').innerText = payload.type === 'po' ? 'Hủy đơn hàng (PO)' : 'Từ chối cung cấp mẫu (Hủy mẫu)';
+      document.getElementById('cancelModalTitle').innerText = payload.type === 'po' ? 'Xác nhận hủy đơn hàng' : 'Xác nhận từ chối cung cấp mẫu';
+      document.getElementById('cancelModalTarget').innerText = payload.targetText;
+      document.getElementById('cancelReasonInput').value = payload.defaultReason || '';
+      document.getElementById('cancelReasonModal').classList.remove('hidden');
+    }
+    function cancelReasonAbort() {
+      pendingCancel = null;
+      closeModal('cancelReasonModal');
+      renderSupplierStep4();
+    }
+    function confirmCancelReason() {
+      if (!pendingCancel) return;
+      const reason = document.getElementById('cancelReasonInput').value.trim() || 'Không nêu lý do cụ thể';
+      const byRole = isSupplierRole() ? 'Supplier' : 'Buyer';
+      if (pendingCancel.type === 'po') {
+        const o = BUYER_ORDERS[pendingCancel.index];
+        if (o) {
+          o.stageIdx = PO_CANCELLED_IDX;
+          o.cancelReason = reason;
+          o.eta = `Đã hủy đơn hàng — ${reason}`;
+          o.logs = o.logs || [];
+          o.logs.push({ by: byRole, action: `Hủy đơn hàng (${reason})`, at: nowStamp() });
+          showToast(`Đã hủy đơn ${o.poCode}.`);
+        }
+      } else if (pendingCancel.type === 'sample') {
+        const s = SAMPLE_REQUESTS[pendingCancel.index];
+        if (s) {
+          s.stageIdx = SAMPLE_CANCELLED_IDX;
+          s.cancelReason = reason;
+          s.logs = s.logs || [];
+          s.logs.push({ by: byRole, action: `Từ chối cung cấp mẫu (${reason})`, at: nowStamp() });
+          showToast(`Đã từ chối / hủy mẫu ${s.id}.`);
+        }
+      }
+      pendingCancel = null;
+      saveState();
+      closeModal('cancelReasonModal');
+      renderSupplierStep4();
+      if (!document.getElementById('buyerModal').classList.contains('hidden')) {
+        renderBuyerOrders();
+        renderBuyerSamples();
+      }
+    }
+
+    // SUPPLIER PORTAL
+    function openSupplierModal(step = null) {
+      if (isSupplierRole()) {
+        const compEl = document.getElementById('supCompany');
+        if (compEl) { compEl.value = currentUser.company; compEl.readOnly = true; compEl.classList.add('bg-slate-100'); }
+        const salesEl = document.getElementById('supSales');
+        if (salesEl) salesEl.value = currentUser.name;
+        const phoneEl = document.getElementById('supPhone');
+        if (phoneEl) phoneEl.value = currentUser.phone;
+        const addrEl = document.getElementById('supAddress');
+        if (addrEl) addrEl.value = currentUser.address;
+        const hintEl = document.getElementById('supScopeHint');
+        if (hintEl) hintEl.innerText = `Đang xem dữ liệu riêng của: ${currentUser.company}`;
+      }
+      setSupplierStep(step || supplierStep);
+      document.getElementById('supplierModal').classList.remove('hidden');
+    }
+    function setSupplierStep(step) {
+      supplierStep = step;
+      [1, 2, 3, 4].forEach(n => {
+        document.getElementById(`supStep${n}`).classList.toggle('hidden', n !== step);
+        document.getElementById(`supTab${n}`).className = n === step
+          ? 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 text-white transition whitespace-nowrap'
+          : 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition whitespace-nowrap';
+      });
+      if (step === 2) renderSupplierDashboard();
+      if (step === 4) renderSupplierStep4();
+      document.getElementById('supBackBtn').classList.toggle('hidden', step === 1);
+      document.getElementById('supNextBtn').classList.toggle('hidden', step >= 4);
+      document.getElementById('supPublishBtn').classList.toggle('hidden', step !== 3);
+    }
+    function setSupDashGrade(g) {
+      supDashGradeFilter = g;
+      document.querySelectorAll('.sup-slicer-btn').forEach(btn => {
+        btn.className = btn.dataset.grade === g ? 'sup-slicer-btn px-2.5 py-1 rounded-full bg-slate-900 text-white font-bold text-[11px]' : 'sup-slicer-btn px-2.5 py-1 rounded-full bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]';
+      });
+      renderSupplierDashboard();
+    }
+    function updateProductPriceInline(id, val) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      const parsed = parseFloat(val.trim());
+      p.priceVnd = (val.trim() === '' || isNaN(parsed) || parsed <= 0) ? null : parsed;
+      if (Array.isArray(p.competingOffers)) { const targetCo = isSupplierRole() ? currentUser.company : p.supplier; const match = p.competingOffers.find(o => o.supplier === targetCo); if (match) match.priceVnd = p.priceVnd; }
+      saveState(); applyFilters(); renderSupplierDashboard();
+    }
+    function openEditProductModal(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('editProdId').value = p.id;
+      document.getElementById('editProdTitle').innerText = `Sửa: ${p.name}`;
+      document.getElementById('editProdName').value = p.name;
+      document.getElementById('editProdPrice').value = p.priceVnd ?? '';
+      document.getElementById('editProdMoq').value = p.moq || '1 kg';
+      document.getElementById('editProdPay').value = p.paymentTerms;
+      renderEditDocsList(p);
+      document.getElementById('editProductModal').classList.remove('hidden');
+    }
+    function renderEditDocsList(p) {
+      document.getElementById('editProdDocsList').innerHTML = (p.docs || []).map(d => `<div class="px-2.5 py-1.5 rounded bg-slate-50 border text-slate-700">${escapeHtml(d.label)} (Lô: ${escapeHtml(d.lotNo || '—')} • HSD: ${escapeHtml(d.expiryDate || '—')})</div>`).join('');
+    }
+    function addDocToEditedProduct(input) {
+      const p = PRODUCTS.find(x => x.id === document.getElementById('editProdId').value);
+      if (!p || !input.files?.[0]) return;
+      const label = document.getElementById('editNewDocLabel').value.trim() || input.files[0].name;
+      p.docs.push({ name: input.files[0].name, label, lotNo: 'NEW-LOT', expiryDate: '2027-12-31' });
+      saveState(); renderEditDocsList(p); applyFilters();
+    }
+    function saveEditedProduct() {
+      const p = PRODUCTS.find(x => x.id === document.getElementById('editProdId').value);
+      if (!p) return;
+      p.name = document.getElementById('editProdName').value.trim() || p.name;
+      p.moq = document.getElementById('editProdMoq').value.trim() || p.moq;
+      const parsed = parseFloat(document.getElementById('editProdPrice').value.trim());
+      p.priceVnd = isNaN(parsed) || parsed <= 0 ? null : parsed;
+      p.paymentTerms = document.getElementById('editProdPay').value;
+      if (Array.isArray(p.competingOffers)) { const targetCo = isSupplierRole() ? currentUser.company : p.supplier; const match = p.competingOffers.find(o => o.supplier === targetCo); if (match) { match.priceVnd = p.priceVnd; match.moq = p.moq; match.paymentTerms = p.paymentTerms; } }
+      saveState(); closeModal('editProductModal'); applyFilters(); renderSupplierDashboard();
+    }
+
+    function renderSupplierDashboard() {
+      const myProducts = getScopedSupplierProducts();
+      const expiring = [];
+      myProducts.forEach(p => (p.docs || []).forEach(d => {
+        const left = daysUntil(d.expiryDate);
+        if (left <= 45) expiring.push(`${p.name} — ${d.label} (còn ${left} ngày)`);
+      }));
+      const alertBox = document.getElementById('supCoaAlerts');
+      if (expiring.length) {
+        alertBox.classList.remove('hidden');
+        alertBox.innerHTML = `<div class="font-bold">⚠️ Cảnh báo CoA / Hồ sơ sắp hết hạn (≤ 45 ngày):</div>` + expiring.map(x => `<div>• ${escapeHtml(x)}</div>`).join('');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      const payFilter = document.getElementById('supDashPayFilter')?.value || 'ALL';
+      const filtered = myProducts.filter(p => (supDashGradeFilter === 'ALL' || p.qualityGrade === supDashGradeFilter) && (payFilter === 'ALL' || p.paymentTerms === payFilter));
+      const scopeBadge = document.getElementById('supPoolScopeBadge');
+      if (scopeBadge) scopeBadge.innerText = (supDashGradeFilter === 'ALL' && payFilter === 'ALL') ? `Toàn danh mục (${filtered.length} mã)` : `Lọc: ${supDashGradeFilter} • ${payFilter} (${filtered.length} mã)`;
+      const totalProd = Math.max(1, myProducts.length);
+      const gradeMeta = {
+        'Pharma Grade': { dot: 'bg-blue-600', text: 'text-blue-700', bar: 'bg-gradient-to-r from-blue-500 to-blue-600', track: 'bg-blue-100' },
+        'Food Grade': { dot: 'bg-emerald-600', text: 'text-emerald-700', bar: 'bg-gradient-to-r from-emerald-400 to-emerald-600', track: 'bg-emerald-100' },
+        'Cosmetic Grade': { dot: 'bg-purple-600', text: 'text-purple-700', bar: 'bg-gradient-to-r from-purple-500 to-purple-600', track: 'bg-purple-100' }
+      };
+      document.getElementById('supChartGrade').innerHTML = ['Pharma Grade', 'Food Grade', 'Cosmetic Grade'].map(g => {
+        const count = myProducts.filter(p => p.qualityGrade === g).length;
+        const pct = Math.round((count / totalProd) * 100);
+        const m = gradeMeta[g];
+        return `<div class="space-y-1">
+          <div class="flex justify-between items-center text-[11px]">
+            <span class="flex items-center gap-1.5 font-bold ${m.text}"><span class="w-2 h-2 rounded-full ${m.dot}"></span>${g}</span>
+            <span class="font-bold text-slate-800">${count} mã <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+          </div>
+          <div class="w-full h-2.5 rounded-full ${m.track} overflow-hidden"><div class="h-full rounded-full ${m.bar}" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+      const sortedPool = [...filtered].sort((a, b) => (b.poolCurrent / b.poolTarget) - (a.poolCurrent / a.poolTarget)).slice(0, 4);
+      document.getElementById('supChartPool').innerHTML = sortedPool.map(p => {
+        const pct = Math.min(100, Math.round((p.poolCurrent / p.poolTarget) * 100));
+        const gm = gradeMeta[p.qualityGrade] || { dot: 'bg-slate-500', text: 'text-slate-700', bar: 'bg-slate-500', track: 'bg-slate-100' };
+        return `<div class="space-y-1">
+          <div class="flex justify-between items-center text-[11px] gap-2">
+            <span class="flex items-center gap-1.5 font-semibold text-slate-700 truncate"><span class="w-2 h-2 rounded-full shrink-0 ${gm.dot}"></span>${escapeHtml(p.name)}</span>
+            <span class="shrink-0 font-bold ${gm.text}">${p.poolCurrent}/${p.poolTarget} kg (${pct}%)</span>
+          </div>
+          <div class="w-full h-2 rounded-full ${gm.track} overflow-hidden"><div class="h-full rounded-full ${gm.bar}" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join('');
+      document.getElementById('supDashboardTable').innerHTML = filtered.map(p => `
+        <tr>
+          <td class="p-2.5 font-bold">${escapeHtml(p.name)}</td>
+          <td class="p-2.5 font-mono">${escapeHtml(p.cas)}</td>
+          <td class="p-2.5">${getGradeBadgeHtml(p.qualityGrade)}</td>
+          <td class="p-2.5"><input type="number" min="0" step="1000" placeholder="Liên hệ" value="${p.priceVnd ?? ''}" onchange="updateProductPriceInline('${p.id}', this.value)" class="w-32 px-2 py-1 rounded border font-bold text-emerald-700" /></td>
+          <td class="p-2.5">${escapeHtml(p.paymentTerms)}</td>
+          <td class="p-2.5 font-mono">${p.poolCurrent}/${p.poolTarget} kg</td>
+          <td class="p-2.5 text-right"><button type="button" data-action="open-edit" data-id="${escapeHtml(p.id)}" class="px-2.5 py-1 rounded bg-slate-100 font-bold text-[10px]">Sửa</button></td>
+        </tr>`).join('');
+    }
+
+    function checkCasGradeConflict() {
+      const cas = document.getElementById('supCas').value.trim();
+      const grade = document.getElementById('supGrade').value;
+      const warn = document.getElementById('casGradeConflictWarn');
+      const existing = PRODUCTS.find(p => p.cas === cas);
+      if (existing && existing.qualityGrade !== grade) {
+        warn.classList.remove('hidden');
+        warn.innerText = `⚠️ Cảnh báo: Số CAS ${cas} đã tồn tại với cấp độ "${existing.qualityGrade}". Hệ thống sẽ tạo mã riêng cho "${grade}" thay vì gộp chung.`;
+      } else {
+        warn.classList.add('hidden');
+      }
+    }
+
+    function handleCoaUploadAndExtract() {
+      document.getElementById('supNameEn').value = 'Retinol (Vitamin A) 50%';
+      document.getElementById('supNameVi').value = 'Retinol chống lão hóa';
+      document.getElementById('supCas').value = '68-26-8';
+      document.getElementById('supSci').value = 'Retinol';
+      document.getElementById('supGrade').value = 'Cosmetic Grade';
+      checkCasGradeConflict();
+      showToast('AI đã trích xuất CoA!');
+    }
+
+    function publishSupplierProduct() {
+      const name = document.getElementById('supNameEn').value.trim();
+      const vi = document.getElementById('supNameVi').value.trim();
+      const cas = document.getElementById('supCas').value.trim();
+      if (!name || !vi || !cas) { showToast('Vui lòng nhập Tên (EN), Tên VI và CAS.'); return; }
+      const grade = document.getElementById('supGrade').value;
+      const supplier = document.getElementById('supCompany').value.trim() || 'NCC mới';
+      const parsed = parseFloat(document.getElementById('supPrice').value.trim());
+      PRODUCTS.unshift({
+        id: 'sup-' + Date.now(), code: name.slice(0, 2).toUpperCase(), badgeColor: 'bg-sky-600',
+        name, sci: document.getElementById('supSci').value.trim() || name, vi, cas,
+        qualityGrade: grade, standards: document.getElementById('supStd').value.split(',').map(s => s.trim()).filter(Boolean),
+        priceVnd: isNaN(parsed) || parsed <= 0 ? null : parsed, moq: document.getElementById('supMoq').value.trim() || '1 kg',
+        trend: 'NEW', paymentTerms: document.getElementById('supPay').value, delivery: '2–5 Days', supplier,
+        inStockLocal: true, poolCurrent: 0, poolTarget: 25, sampleAvailable: document.getElementById('supSample').checked,
+        assay: 'Theo CoA', heavyMetals: 'Pass', micro: 'Pass', docs: [{ name: `CoA_${cas}.pdf`, label: `CoA ${name}`, lotNo: 'NEW-2026', expiryDate: '2027-12-31' }], keywords: [name.toLowerCase(), cas]
+      });
+      saveState(); applyFilters(); closeModal('supplierModal'); showToast(`Đã đăng "${name}" (${grade})!`);
+    }
+
+    function updatePoolStage(idx, val) {
+      const pool = BUYER_POOLS[idx];
+      pool.stageIdx = parseInt(val, 10);
+      pool.logs = pool.logs || [];
+      pool.logs.push({ by: 'Supplier', action: `Pool → ${POOL_STAGES[pool.stageIdx]}`, at: nowStamp() });
+      if (pool.stageIdx === 2) {
+        BUYER_ORDERS.unshift({
+          poCode: 'PO-' + pool.poolCode.replace('POOL-', ''),
+          buyerCompany: pool.buyerCompany, name: pool.name, cas: pool.cas,
+          supplier: pool.supplier, qtyKg: pool.qtyKg, stageIdx: 1,
+          eta: 'Chốt từ Pool → Đang làm hợp đồng', note: pool.note, cancelReason: '',
+          logs: [{ by: 'System', action: `Chuyển từ ${pool.poolCode} sang PO`, at: nowStamp() }]
+        });
+        showToast(`Đã chốt ${pool.poolCode} thành đơn PO!`);
+      }
+      saveState(); renderSupplierStep4();
+    }
+
+    function updateOrderStage(orderIdx, newStageIdx) {
+      const o = BUYER_ORDERS[orderIdx];
+      const next = parseInt(newStageIdx, 10);
+      if (next === 3) {
+        showToast('Chỉ Buyer mới có quyền xác nhận "Đã nhận hàng" trong Buyer Portal!');
+        renderSupplierStep4();
+        return;
+      }
+      if (next === PO_CANCELLED_IDX) {
+        openCancelReasonModal({
+          type: 'po',
+          index: orderIdx,
+          targetText: `${o.poCode} • ${o.name} (${o.qtyKg}) — Buyer: ${o.buyerCompany}`,
+          defaultReason: o.cancelReason || 'Hết hàng tồn kho / Không đáp ứng điều kiện hợp đồng'
+        });
+        return;
+      }
+      o.stageIdx = next;
+      o.cancelReason = '';
+      o.logs = o.logs || [];
+      o.logs.push({ by: 'Supplier', action: PO_STAGES[next], at: nowStamp() });
+      saveState(); renderSupplierStep4();
+      showToast(`Đã cập nhật ${o.poCode} → ${PO_STAGES[next]}`);
+    }
+
+    function updateSampleStage(sampleIdx, newStageIdx) {
+      const s = SAMPLE_REQUESTS[sampleIdx];
+      const next = parseInt(newStageIdx, 10);
+      if (next === SAMPLE_CANCELLED_IDX) {
+        openCancelReasonModal({
+          type: 'sample',
+          index: sampleIdx,
+          targetText: `${s.id} • ${s.name} — Buyer: ${s.buyerCompany}`,
+          defaultReason: s.cancelReason || 'Hết mẫu thử / Chưa có CoA lô mới'
+        });
+        return;
+      }
+      s.stageIdx = next;
+      s.cancelReason = '';
+      s.logs = s.logs || [];
+      s.logs.push({ by: 'Supplier', action: SAMPLE_STAGES[next], at: nowStamp() });
+      saveState(); renderSupplierStep4();
+      showToast(`Đã cập nhật mẫu ${s.id} → ${SAMPLE_STAGES[next]}`);
+    }
+
+    function buyerConfirmReceived(orderIdx) {
+      const o = BUYER_ORDERS[orderIdx];
+      o.stageIdx = 3;
+      o.receivedDate = nowStamp().slice(0, 10);
+      o.eta = `Hoàn thành ngày ${o.receivedDate}`;
+      o.logs = o.logs || [];
+      o.logs.push({ by: 'Buyer', action: 'Xác nhận đã nhận hàng & đóng đơn', at: nowStamp() });
+      saveState(); renderBuyerOrders();
+      showToast(`Đã xác nhận nhận hàng cho ${o.poCode}!`);
+    }
+
+    function renderSupplierStep4() {
+      const myPools = isSupplierRole() ? BUYER_POOLS.map((pool, idx) => ({ pool, idx })).filter(x => x.pool.supplier === currentUser.company) : BUYER_POOLS.map((pool, idx) => ({ pool, idx }));
+      document.getElementById('supPoolsUpdateList').innerHTML = myPools.length ? myPools.map(({ pool, idx }) => `
+        <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/40 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-slate-900"><span class="text-amber-700">${escapeHtml(pool.poolCode)}</span> ${escapeHtml(pool.name)} (${escapeHtml(pool.qtyKg)}) • Tiến độ ${escapeHtml(pool.poolProgress)}</div>
+            <div class="text-[11px] text-slate-600">🏢 Buyer: ${escapeHtml(pool.buyerCompany)}</div>
+          </div>
+          <select onchange="updatePoolStage(${idx}, this.value)" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white font-semibold">
+            ${POOL_STAGES.map((st, sIdx) => `<option value="${sIdx}" ${pool.stageIdx === sIdx ? 'selected' : ''}>${st}</option>`).join('')}
+          </select>
+        </div>`).join('') : `<div class="text-slate-400 italic py-2">Không có Pool đang gom.</div>`;
+
+      const scopedOrders = isSupplierRole() ? BUYER_ORDERS.map((o, idx) => ({ o, idx })).filter(x => x.o.supplier === currentUser.company) : BUYER_ORDERS.map((o, idx) => ({ o, idx }));
+      const activeOrders = scopedOrders.filter(x => x.o.stageIdx < 3);
+      const historyOrders = scopedOrders.filter(x => x.o.stageIdx >= 3);
+
+      document.getElementById('supOrdersUpdateList').innerHTML = activeOrders.length ? activeOrders.map(({ o, idx }) => `
+        <div class="p-3 rounded-xl border border-slate-200 bg-white space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-900"><span class="text-indigo-600">${escapeHtml(o.poCode)}</span> ${escapeHtml(o.name)} (${escapeHtml(o.qtyKg)})</div>
+              <div class="text-[11px] text-slate-600">🏢 Buyer: ${escapeHtml(o.buyerCompany)} • NCC: ${escapeHtml(o.supplier)}</div>
+            </div>
+            <select onchange="updateOrderStage(${idx}, this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-slate-50 font-semibold">
+              ${PO_STAGES.slice(0, 3).map((st, sIdx) => `<option value="${sIdx}" ${o.stageIdx === sIdx ? 'selected' : ''}>${st}</option>`).join('')}
+              <option value="${PO_CANCELLED_IDX}" ${o.stageIdx === PO_CANCELLED_IDX ? 'selected' : ''}>${PO_STAGES[PO_CANCELLED_IDX]}</option>
+            </select>
+          </div>
+          <div class="text-[10px] text-slate-500">Log gần nhất: ${escapeHtml((o.logs || []).slice(-1)[0]?.at || '—')} — ${escapeHtml((o.logs || []).slice(-1)[0]?.action || '—')}</div>
+        </div>`).join('') : `<div class="text-slate-400 italic py-2">Không có đơn PO đang xử lý.</div>`;
+
+      document.getElementById('supOrdersHistoryList').innerHTML = historyOrders.length ? historyOrders.map(({ o }) => {
+        const isCancelled = o.stageIdx === PO_CANCELLED_IDX;
+        return `
+        <div class="p-3 rounded-xl border ${isCancelled ? 'border-rose-200 bg-rose-50/50' : 'border-emerald-200 bg-emerald-50/40'} flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-bold ${isCancelled ? 'text-rose-950' : 'text-emerald-950'}">
+              <span class="${isCancelled ? 'text-rose-700' : 'text-emerald-700'}">${escapeHtml(o.poCode)}</span> ${escapeHtml(o.name)} (${escapeHtml(o.qtyKg)})
+              <span class="ml-1 px-2 py-0.5 rounded-full ${isCancelled ? 'bg-rose-600' : 'bg-emerald-600'} text-white text-[10px]">${isCancelled ? 'Đã hủy' : 'Hoàn thành'}</span>
+            </div>
+            <div class="text-[11px] text-slate-600">🏢 Buyer: ${escapeHtml(o.buyerCompany)} • ${isCancelled ? `Lý do: ${escapeHtml(o.cancelReason || '—')}` : `Ngày nhận: ${escapeHtml(o.receivedDate || '—')}`}</div>
+          </div>
+          <span class="text-[10px] font-bold ${isCancelled ? 'text-rose-800' : 'text-emerald-800'}">Đã khóa</span>
+        </div>`;
+      }).join('') : `<div class="text-slate-400 italic py-2">Chưa có đơn hoàn thành hoặc đã hủy.</div>`;
+
+      document.getElementById('supRfqQuoteList').innerHTML = BUYER_RFQS.map(r => `
+        <div class="p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-white">
+          <div>
+            <div class="font-bold text-slate-900"><span class="text-indigo-600">${escapeHtml(r.id)}</span> ${escapeHtml(r.name)} ${getGradeBadgeHtml(r.grade)}</div>
+            <div class="text-[11px] text-slate-500">Cần mua: ${r.qtyKg} kg • ${escapeHtml(r.status)}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="px-2.5 py-1.5 rounded-lg border cursor-pointer text-[11px] font-bold ${rfqCoaFiles[r.id] ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-rose-50 border-rose-300 text-rose-700'}">
+              ${rfqCoaFiles[r.id] ? '✓ ' + escapeHtml(rfqCoaFiles[r.id]) : '+ Đính kèm CoA *'}
+              <input type="file" accept=".pdf,.jpg,.png" class="hidden" onchange="rfqCoaFiles['${escapeHtml(r.id)}'] = this.files[0]?.name || 'CoA.pdf'; renderSupplierStep4();" />
+            </label>
+            <input id="rfqQuote_${escapeHtml(r.id)}" type="number" min="0" step="1000" placeholder="VNĐ/kg" class="w-28 px-2 py-1.5 rounded-lg border" />
+            <button type="button" onclick="sendSupplierQuote('${escapeHtml(r.id)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Gửi báo giá</button>
+          </div>
+        </div>`).join('');
+
+      document.getElementById('supSampleUpdateList').innerHTML = SAMPLE_REQUESTS.map((s, idx) => {
+        const isCancelled = s.stageIdx === SAMPLE_CANCELLED_IDX;
+        return `
+        <div class="p-3 rounded-xl border ${isCancelled ? 'border-rose-200 bg-rose-50/40' : 'border-slate-200 bg-white'} flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-slate-900"><span class="text-sky-600">${escapeHtml(s.id)}</span> ${escapeHtml(s.name)}</div>
+            <div class="text-[11px] text-slate-600">🏢 Buyer: ${escapeHtml(s.buyerCompany)} • ${escapeHtml(s.recipient)}</div>
+            ${isCancelled && s.cancelReason ? `<div class="text-[10px] text-rose-700 font-semibold mt-0.5">Lý do từ chối: ${escapeHtml(s.cancelReason)}</div>` : ''}
+          </div>
+          <select onchange="updateSampleStage(${idx}, this.value)" class="px-2.5 py-1.5 rounded-lg border ${isCancelled ? 'border-rose-300 text-rose-800 bg-rose-50' : 'bg-slate-50'} font-semibold">
+            ${SAMPLE_STAGES.map((st, sIdx) => `<option value="${sIdx}" ${s.stageIdx === sIdx ? 'selected' : ''}>${st}</option>`).join('')}
+          </select>
+        </div>`;
+      }).join('');
+    }
+
+    function sendSupplierQuote(rfqId) {
+      if (!rfqCoaFiles[rfqId]) { showToast('Bắt buộc đính kèm CoA!'); return; }
+      const val = parseFloat(document.getElementById(`rfqQuote_${rfqId}`).value);
+      if (!val || val <= 0) { showToast('Nhập giá hợp lệ.'); return; }
+      const rfq = BUYER_RFQS.find(r => r.id === rfqId);
+      if (!rfq) return;
+      rfq.quotesCount += 1;
+      rfq.status = `Đã nhận báo giá (${formatVnd(val)}/kg)`;
+      saveState(); renderSupplierStep4();
+      showToast(`Đã gửi báo giá cho ${rfqId}!`);
+    }
+
+    // BUYER PORTAL
+    function openBuyerModal() { setBuyerTab(1); document.getElementById('buyerModal').classList.remove('hidden'); }
+    function setBuyerTab(tab) {
+      [1, 4, 2, 3].forEach(n => {
+        document.getElementById(`buyPanel${n}`).classList.toggle('hidden', n !== tab);
+        document.getElementById(`buyTab${n}`).className = n === tab ? 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition whitespace-nowrap' : 'flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200 transition whitespace-nowrap';
+      });
+      if (tab === 1) renderBuyerOrders();
+      if (tab === 4) renderBuyerPools();
+      if (tab === 2) renderBuyerRfqs();
+      if (tab === 3) renderBuyerSamples();
+    }
+    function renderBuyerOrders() {
+      document.getElementById('buyPanel1').innerHTML = BUYER_ORDERS.length ? BUYER_ORDERS.map((o, idx) => {
+        const isCancelled = o.stageIdx === PO_CANCELLED_IDX;
+        return `
+        <div class="p-4 rounded-xl border ${isCancelled ? 'border-rose-300 bg-rose-50/40' : (o.stageIdx === 3 ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200 bg-white')} space-y-2">
+          <div class="flex flex-wrap justify-between gap-2 items-center">
+            <div>
+              <span class="font-bold ${isCancelled ? 'text-rose-700' : 'text-indigo-700'}">${escapeHtml(o.poCode)}</span> <b>${escapeHtml(o.name)}</b> • ${escapeHtml(o.supplier)} (${escapeHtml(o.qtyKg)})
+              ${isCancelled ? `<span class="ml-1.5 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">Đã hủy đơn hàng</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="${isCancelled ? 'text-rose-700' : 'text-slate-500'} font-semibold">${escapeHtml(o.eta)}</span>
+              ${o.stageIdx === 2 ? `<button type="button" onclick="buyerConfirmReceived(${idx})" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px]">Xác nhận đã nhận hàng</button>` : ''}
+            </div>
+          </div>
+          ${isCancelled && o.cancelReason ? `<div class="text-[11px] text-rose-800 font-semibold">Lý do hủy: ${escapeHtml(o.cancelReason)}</div>` : ''}
+          ${o.note ? `<div class="text-[11px] text-slate-600">Ghi chú: ${escapeHtml(o.note)}</div>` : ''}
+          <div class="grid grid-cols-2 md:grid-cols-5 gap-1.5 pt-1">
+            ${PO_STAGES.map((st, sIdx) => {
+              const isCancelStep = sIdx === PO_CANCELLED_IDX;
+              let cls = 'bg-slate-100 text-slate-400';
+              if (isCancelled) {
+                cls = isCancelStep ? 'bg-rose-600 text-white' : 'bg-slate-100 text-slate-400';
+              } else if (sIdx === o.stageIdx) {
+                cls = sIdx === 3 ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white';
+              } else if (sIdx < o.stageIdx && !isCancelStep) {
+                cls = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+              }
+              return `<div class="px-2 py-1.5 rounded-lg text-center font-bold text-[10px] ${cls}">${(!isCancelled && sIdx < o.stageIdx && !isCancelStep) ? '✓ ' : ''}${st}</div>`;
+            }).join('')}
+          </div>
+          <div class="text-[10px] text-slate-500">Audit log: ${(o.logs || []).map(l => `${escapeHtml(l.at)} [${escapeHtml(l.by)}] ${escapeHtml(l.action)}`).join(' → ')}</div>
+        </div>`;
+      }).join('') : `<div class="text-center text-slate-400 py-8">Chưa có đơn PO nào.</div>`;
+    }
+    function renderBuyerPools() {
+      document.getElementById('buyPanel4').innerHTML = BUYER_POOLS.length ? BUYER_POOLS.map(pool => `
+        <div class="p-4 rounded-xl border border-amber-200 bg-amber-50/40 space-y-2">
+          <div class="flex justify-between"><div><span class="font-bold text-amber-800">${escapeHtml(pool.poolCode)}</span> <b>${escapeHtml(pool.name)}</b> • ${escapeHtml(pool.qtyKg)}</div><span class="font-bold text-slate-700">${escapeHtml(pool.poolProgress)}</span></div>
+          <div class="grid grid-cols-3 gap-1.5">
+            ${POOL_STAGES.map((st, sIdx) => `<div class="px-2 py-1.5 rounded-lg text-center font-bold text-[10px] ${sIdx === pool.stageIdx ? 'bg-amber-400 text-slate-900' : sIdx < pool.stageIdx ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-400'}">${st}</div>`).join('')}
+          </div>
+        </div>`).join('') : `<div class="text-center text-slate-400 py-8">Chưa tham gia Pool nào.</div>`;
+    }
+    function renderBuyerRfqs() {
+      document.getElementById('buyerRfqList').innerHTML = BUYER_RFQS.map(r => `<div class="p-3 rounded-xl border bg-white flex justify-between"><div><b>${escapeHtml(r.id)}</b> ${escapeHtml(r.name)} (${r.qtyKg} kg)</div><span class="font-bold text-emerald-700">${escapeHtml(r.status)}</span></div>`).join('');
+    }
+    function submitBuyerRfq() {
+      const name = document.getElementById('rfqName').value.trim();
+      if (!name) return;
+      BUYER_RFQS.unshift({ id: 'RFQ-' + Math.floor(110 + Math.random() * 80), name, cas: document.getElementById('rfqCas').value.trim(), grade: document.getElementById('rfqGrade').value, qtyKg: parseInt(document.getElementById('rfqQty').value || '1', 10), deadline: document.getElementById('rfqDeadline').value, quotesCount: 0, status: 'Đang chờ NCC báo giá' });
+      saveState(); document.getElementById('rfqName').value = ''; renderBuyerRfqs();
+    }
+    function renderBuyerSamples() {
+      document.getElementById('buyPanel3').innerHTML = SAMPLE_REQUESTS.map(s => {
+        const isCancelled = s.stageIdx === SAMPLE_CANCELLED_IDX;
+        return `
+        <div class="p-4 rounded-xl border ${isCancelled ? 'border-rose-300 bg-rose-50/40' : 'bg-white'} space-y-1">
+          <div class="flex justify-between gap-2">
+            <b>${escapeHtml(s.id)} ${escapeHtml(s.name)}</b>
+            <span class="${isCancelled ? 'text-rose-700' : 'text-sky-700'} font-bold">${SAMPLE_STAGES[s.stageIdx]}</span>
+          </div>
+          <div class="text-slate-600">${escapeHtml(s.recipient)} • ${escapeHtml(s.phone)}</div>
+          ${isCancelled && s.cancelReason ? `<div class="text-[11px] text-rose-800 font-semibold">Lý do từ chối: ${escapeHtml(s.cancelReason)}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    // INIT
+    loadState();
+    applyUserRoleUI();
+    applyFilters();
+  </script>
+</body>
+</html>
